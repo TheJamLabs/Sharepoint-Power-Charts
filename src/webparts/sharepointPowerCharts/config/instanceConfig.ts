@@ -104,6 +104,17 @@ const INSTANCE_SCHEMA: object = {
         timeBucket: { enum: ['day', 'week', 'month', 'quarter', 'year', 'none'] },
         stacked: { type: 'boolean' },
         spc: { type: 'boolean' },
+        interpretation: { type: 'boolean' },
+        polarity: { enum: ['high-is-good', 'low-is-good'] },
+        assurance: {
+          type: 'object',
+          properties: {
+            target: { type: 'number' },
+            polarity: { enum: ['high-is-good', 'low-is-good'] }
+          },
+          required: ['target', 'polarity']
+        },
+        spcStatus: { type: 'boolean' },
         legend: {
           type: 'object',
           properties: {

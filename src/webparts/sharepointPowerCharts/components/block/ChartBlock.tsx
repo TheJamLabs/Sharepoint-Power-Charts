@@ -3,6 +3,9 @@ import { Chart, ChartConfiguration, Plugin, registerables } from 'chart.js';
 import { buildChartSeries, buildWindowedChartSeries, ChartSeriesResult, latestDate } from '../../data/query';
 import { ChartBlockConfig, DataRow } from '../../data/types';
 import { computeSpc, SpcSignalPoint, SpcStats, spcSignals } from '../../data/spc';
+import { assessVariation } from '../../data/interpretation';
+import { assessAssurance } from '../../data/assurance';
+import { AssuranceChip, VariationSentence } from './IntelligenceChip';
 import { formatNumberSmart, paletteColor } from '../../utils/format';
 import styles from '../SharepointPowerCharts.module.scss';
 
@@ -122,6 +125,7 @@ export default class ChartBlock extends React.Component<ChartBlockProps, {}> {
     const config = this.props.config;
     const heightStyle = config.height ? { height: config.height } : undefined;
     const infoBox = this.buildSpcInfo(result);
+    const assuranceRow = this.buildAssurance(result);
     const chartEl = (
       <div className={styles.chart} style={heightStyle}>
         <canvas ref={this.canvasRef} />
@@ -134,6 +138,7 @@ export default class ChartBlock extends React.Component<ChartBlockProps, {}> {
             All aggregated values are 0 — the measure column may contain no numeric data for these rows.
           </div>
         ) : null}
+        {assuranceRow}
         {infoBox ? (
           <div className={styles.chartWithInfo}>
             {chartEl}
@@ -195,6 +200,16 @@ export default class ChartBlock extends React.Component<ChartBlockProps, {}> {
                 ({sec.latestFlagged ? 'Out of control' : 'Stable'})
               </span>
             </div>
+            {config.interpretation ? (
+              <VariationSentence
+                assessment={assessVariation({
+                  stats: sec.stats,
+                  signals: sec.signals,
+                  polarity: config.polarity,
+                  label: sec.name || 'this series'
+                })}
+              />
+            ) : null}
             <div className={styles.spcSignalsTitle}>Signals</div>
             {sec.signals.length === 0 ? (
               <div className={styles.spcNoSignals}>None in control range</div>
@@ -218,6 +233,38 @@ export default class ChartBlock extends React.Component<ChartBlockProps, {}> {
         </div>
       </aside>
     );
+  }
+
+  /**
+   * Target-assurance chips (US07) rendered above the chart for any time series
+   * when a target is configured. Independent of the SPC overlay: a plain bar
+   * chart can show assurance without control limits, and a measure can be
+   * stable yet off target.
+   */
+  private buildAssurance(result: ChartSeriesResult): React.ReactNode {
+    const config = this.props.config;
+    const isTimeSeries = (!!config.timeBucket && config.timeBucket !== 'none') || !!config.timeWindow;
+    if (!(config.assurance && isTimeSeries)) {
+      return null;
+    }
+    const chips = result.series
+      .map((s) => ({
+        key: s.name || 'series',
+        chip: (
+          <AssuranceChip
+            result={assessAssurance({
+              assurance: config.assurance,
+              values: s.values,
+              label: s.name || 'this series'
+            })}
+          />
+        )
+      }))
+      .filter((c) => c.chip !== null);
+    if (chips.length === 0) {
+      return null;
+    }
+    return <div className={styles.assuranceRow}>{chips.map((c) => <span key={c.key}>{c.chip}</span>)}</div>;
   }
 
   private computeData(): ChartSeriesResult {

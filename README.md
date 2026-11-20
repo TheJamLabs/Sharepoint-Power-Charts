@@ -17,9 +17,9 @@ Configured entirely in the web part property pane, reports are composed from **b
 ## Features
 
 - **Block-based reports** — a page of blocks: KPI cards, charts and tables, each bound to its own data source and measure.
-  - **KPI cards** — big number with month-over-month delta ("vs prev"), per-point sparkline with hover tooltips.
+  - **KPI cards** — big number with month-over-month delta ("vs prev"), per-point sparkline with hover tooltips, and an optional **SPC status chip** (Improving / Stable / Concern) computed on the card's own series window.
   - **Charts** — bar, line, donut, pie, polar and radar, built on Chart.js 4.
-  - **SPC support** — statistical process control reference lines (centre / UCL / LCL) with an inline summary on bar and line time-series.
+  - **SPC support** — statistical process control reference lines (centre / UCL / LCL) with an inline summary on bar and line time-series, plus a deterministic **plain-English interpretation** sentence and per-series **target-assurance chips** (on / off / mixed vs target) — all config-driven and off until switched on.
   - **Tables** — raw or aggregated views with configurable columns and filters.
 - **Filter hub** — a web part instance can act as a *hub* hosting linked dropdowns; viewer instances on the same page attach to it and update live when the hub's filters change.
 - **Time intelligence** — day / week / month / quarter / year bucketing, rolling time windows anchored to a linked filter, and a *period columns* picker for side-by-side period comparisons.
@@ -61,6 +61,17 @@ Upload the `.sppkg` to the tenant app catalog and add the web part to any site. 
 
 > **CI/CD** — every push to `main` runs the [release pipeline](.github/workflows/release.yml): it blocks unless `config/package-solution.json` `solution.version` was bumped past the last release (with `package.json` matching), then builds the ship package and publishes the `.sppkg` as a GitHub Release. Bump the version in your commit to publish.
 
+### Tests
+
+Pure logic modules (interpretation, assurance, SPC) are unit-tested with **jest 26 + ts-jest 26**:
+
+```bash
+npx gulp test-only   # fast loop: jest only (skips the bundle)
+npx gulp test        # serial(bundle, jest) — full verification
+```
+
+Run jest under **Node 18.x** (the SPFx rig is not compatible with newer Node majors). Test files live in `tests/` at the repo root and cover the deterministic interpretation sentences and assurance classification (including the SPC polarity mapping and the freshest-signal rule).
+
 ## How it works
 
 ```
@@ -92,10 +103,10 @@ src/
   webparts/sharepointPowerCharts/
     SharepointPowerChartsWebPart.ts     Web part entry, REST + cache plumbing
     components/                         Render tree: hubs, blocks, layout
-      block/                            ChartBlock, KpiBlock, TableBlock
+      block/                            ChartBlock, KpiBlock, TableBlock, IntelligenceChip
     controls/InstanceEditorControl.tsx  Property-pane report editor
     config/                             Versioned config, presets, store
-    data/                               Adapters, CSV normalizer, query engine, types
+    data/                               Adapters, CSV normalizer, query engine, SPC (spc.ts), interpretation, assurance
     filter/filterStore.ts               Shared linked-filter store
     utils/format.ts                     Number/date formatting
 ```
@@ -109,6 +120,7 @@ src/
 | Charts | Chart.js 4 |
 | Config validation | AJV |
 | Dates | dayjs |
+| Testing | jest 26 + ts-jest 26 (`gulp test` = bundle + jest) |
 | Build | gulp + SPFx build tools (`@microsoft/sp-build-web`) |
 
 ## Roadmap (ideas, not commitments)

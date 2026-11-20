@@ -13,6 +13,7 @@ import {
 } from '@fluentui/react';
 import {
   AggregationType,
+  BlockAssuranceConfig,
   BlockConfig,
   BlockType,
   ChartBlockConfig,
@@ -25,6 +26,7 @@ import {
   InstanceConfig,
   InstanceRole,
   KpiBlockConfig,
+  MeasurePolarity,
   MeasureStatusConfig,
   OrderDir,
   ReportSourceConfig,
@@ -606,6 +608,68 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
     );
   }
 
+  /** Polarity choices shared by the KPI and chart editors ('' = not configured). */
+  private polarityOptions(): { key: string; text: string; title: string }[] {
+    return [
+      { key: '', text: 'None — change reported unclassified', title: 'None' },
+      { key: 'high-is-good', text: 'Higher is better', title: 'Higher is better' },
+      { key: 'low-is-good', text: 'Lower is better', title: 'Lower is better' }
+    ];
+  }
+
+  /** Target-assurance editor shared by the KPI and chart editors (default-off). */
+  private renderAssuranceEditor(block: { assurance?: BlockAssuranceConfig; polarity?: MeasurePolarity }): React.ReactNode {
+    return (
+      <>
+        <Toggle
+          label="Target assurance chip (on / off target)"
+          checked={!!block.assurance}
+          onChange={(_e, checked) =>
+            this.editBlock({
+              assurance: checked
+                ? {
+                    target: block.assurance ? block.assurance.target : 0,
+                    polarity: block.assurance ? block.assurance.polarity : block.polarity || 'high-is-good'
+                  }
+                : undefined
+            })
+          }
+        />
+        {block.assurance && (
+          <>
+            <TextField
+              label="Target value"
+              type="number"
+              value={block.assurance.target !== undefined ? String(block.assurance.target) : '0'}
+              onChange={(_e, v) =>
+                this.editBlock({
+                  assurance: {
+                    target: v ? Number(v) : 0,
+                    polarity: block.assurance!.polarity
+                  }
+                })
+              }
+            />
+            <Dropdown
+              label="Target polarity"
+              options={this.polarityOptions().filter((o) => o.key !== '')}
+              selectedKey={block.assurance.polarity}
+              onChange={(_e, opt) =>
+                opt &&
+                this.editBlock({
+                  assurance: {
+                    target: block.assurance!.target,
+                    polarity: opt.key as MeasurePolarity
+                  }
+                })
+              }
+            />
+          </>
+        )}
+      </>
+    );
+  }
+
   private renderKpiEditor(block: KpiBlockConfig): React.ReactNode {
     const colDisabled = this.state.columnsLoading;
     return (
@@ -641,6 +705,18 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
           value={block.color || '#0f6cbd'}
           onChange={(_e, v) => this.editBlock({ color: v || '#0f6cbd' })}
         />
+        <Toggle
+          label="SPC status chip (improving / stable / concern)"
+          checked={!!block.spcStatus}
+          onChange={(_e, checked) => this.editBlock({ spcStatus: !!checked })}
+        />
+        <Dropdown
+          label="Polarity (which direction is good)"
+          options={this.polarityOptions()}
+          selectedKey={block.polarity || ''}
+          onChange={(_e, opt) => opt && this.editBlock({ polarity: opt.key ? (opt.key as MeasurePolarity) : undefined })}
+        />
+        {this.renderAssuranceEditor(block)}
       </>
     );
   }
@@ -809,6 +885,26 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
             checked={!!block.spc}
             onChange={(_e, checked) => this.editBlock({ spc: !!checked })}
           />
+        )}
+        {spcEligible && block.spc && (
+          <Toggle
+            label="Interpretation (plain-English change verdict)"
+            checked={!!block.interpretation}
+            onChange={(_e, checked) => this.editBlock({ interpretation: !!checked })}
+          />
+        )}
+        {isTimeSeries && (
+          <>
+            <Dropdown
+              label="Polarity (which direction is good)"
+              options={this.polarityOptions()}
+              selectedKey={block.polarity || ''}
+              onChange={(_e, opt) =>
+                opt && this.editBlock({ polarity: opt.key ? (opt.key as MeasurePolarity) : undefined })
+              }
+            />
+            {this.renderAssuranceEditor(block)}
+          </>
         )}
         <Toggle
           label="Show legend"

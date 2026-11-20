@@ -1,0 +1,6 @@
+{
+  "isEnabled": true,
+  "cache": true,
+  "coverage": false,
+  "testMatch": ["**/*.test.ts?(x)"]
+}

@@ -104,6 +104,9 @@ chip** comparing the number against the previous period.
 | **Compare column** | An optional **date** column used to compute the delta (e.g. `PeriodStart`). |
 | **Compare bucket** | The bucketing for the *previous* period: Day / Week / Month / Quarter / Year. Month is a common choice. |
 | **Color** | Accent colour of the big number / sparkline (a hex value, e.g. `#0f6cbd`). |
+| **SPC status chip** | Optional. Needs **Compare column** set. Badges the card with the SPC verdict on its own series window: `Improving` / `Stable` / `Concern` / `Change detected` / `Cannot assess` (see below). Off by default. |
+| **Polarity** | Which direction counts as good: `Higher is better` / `Lower is better`, or `None`. Drives the SPC status wording — with `None` an out-of-control card reads as the unclassified `Change detected`. Also reused by the chart interpretation (§5). |
+| **Target assurance chip** | Optional. Switch on and set a **Target value** + **Target polarity** to classify the card's recent window against the target: `On track` / `Off track` / `Mixed vs target` (see below). Off by default. |
 
 ### How the delta chip works ("vs prev")
 
@@ -120,6 +123,30 @@ month vs last calendar month".
   Q2 linked, a `vs prev month` chip compares **Sep 2026 vs Aug 2026** —
   month-on-month *inside the quarter* — not "vs the previous quarter".
 - No filters → the comparison uses the last two buckets in the whole source.
+
+### Intel chips on KPI cards (SPC status / target assurance)
+
+Two optional chips — both **off by default** — let a KPI card answer "has anything
+meaningful changed, and are we on target?":
+
+- **SPC status chip** — needs **Compare column** set and at least two periods of
+  data. It runs the same SPC engine as the chart control limits over the card's
+  own series (R1–R5 signal rules), reads the direction of the out-of-control
+  movement vs the centre line, and maps it through **Polarity**: above-centre
+  movement with *higher is better* (or below-centre with *lower is better*) =
+  **Improving**; the opposite direction = **Concern**; all points within limits =
+  **Stable**; a signal with **Polarity = None** = **Change detected**
+  (unclassified). Fewer than two periods → **Cannot assess**.
+- **Target assurance chip** — switch the toggle on, then set a **Target value**
+  and **Target polarity**. Each period in the card's window is compared with the
+  target (`≥` when higher is better, `≤` when lower is better): **On track**
+  when at least 80% of the periods meet it, **Off track** when at most 20% meet
+  it, **Mixed vs target** otherwise. Fewer than two periods, or a missing
+  target/polarity → no chip. A stable-but-off-target measure therefore shows
+  **Off track** — variation and target performance are deliberately kept
+  separate, never merged into one colour.
+- Both chips render under the delta chip; hovering a chip shows the full
+  sentence behind the verdict.
 
 ---
 
@@ -146,6 +173,35 @@ process control reference lines — the **centre line** (average) plus **UCL /
 LCL** (upper/lower control limits, typically 3σ) — with dashed reference lines
 and an inline summary box beside the chart. It lets a trend chart double as a
 quality-control chart (e.g. for measures run under a defined limit).
+
+### Plain-English interpretation (SPC panel)
+
+For a time series with **SPC** on, switch **Interpretation** on to add a
+sentence under the SPC summary box that explains the chart's verdict in plain
+English — e.g.:
+
+- `No significant change detected in Waiting days over the last 12 periods: all points are within control limits.`
+- `Evidence of improvement detected in Waiting days: out-of-control movement in the favourable direction (Falling vs centre, rule R1).`
+- `Evidence of deterioration detected in Waiting days: out-of-control movement on the unfavourable side (Rising vs centre, rule R1, R5).`
+
+The verdict is **deterministic**: it is derived from the same SPC rule flags
+and signal direction as the numbered signal list, mapped through the chart's
+**Polarity** (higher/lower is better) — it is never a month-to-month value
+delta. With **Polarity = None** an out-of-control signal reads as an
+unclassified *Change detected* ("no polarity is configured, so this is not
+classified as improvement or deterioration"). When the chart is stable the
+sentence says so; too few periods → *Cannot assess*. If several signals exist,
+the sentence follows the **most recent** out-of-control point and lists that
+point's rule codes.
+
+### Target assurance row (time series)
+
+With **Target assurance** set on a time-series chart (same toggle/value/polarity
+editor as the KPI card, §4), a row of chips renders **above the chart** — one
+per series — classifying how the series has performed against the target
+recently: `On track` / `Off track` / `Mixed vs target` (thresholds as in §4).
+Target performance is reported alongside, never merged into, the variation
+verdict.
 
 ### Rolling time windows (the "last N buckets" chart)
 
@@ -296,7 +352,10 @@ the pane, so the help is one click away without opening the repository.
 - **Import** — pick a previously exported file. Requires a recognizable
   instance config (must contain an `instanceId`); older exported configs are
   upgraded to the current schema version on import and the errors list shows
-  precisely which fields failed validation.
+  precisely which fields failed validation. The intelligence keys
+  (`spcStatus`, `interpretation`, `polarity`, `assurance`) are optional and
+  default to **off**, so older exports round-trip unchanged at
+  `schemaVersion: 1`.
 
 > Because every block/source reference lives in the JSON, a report can be
 > authored, reviewed, and pasted between sites or tenants without touching
@@ -342,6 +401,33 @@ These are real shapes you get from the editor (abridged for readability).
   }
 }
 ```
+
+**Viewer — KPI with SPC status + target assurance (default-off keys):**
+
+```json
+{
+  "schemaVersion": 1,
+  "instanceId": "inst-kpi2",
+  "role": "viewer",
+  "sources": [{ "id": "demo", "kind": "demo" }],
+  "block": {
+    "id": "blk-kpi2",
+    "sourceId": "demo",
+    "type": "kpi",
+    "title": "Waiting days",
+    "layout": { "cols": 4 },
+    "measure": { "column": "Value", "agg": "avg" },
+    "compareColumn": "PeriodStart",
+    "compareBucket": "month",
+    "spcStatus": true,
+    "polarity": "low-is-good",
+    "assurance": { "target": 90, "polarity": "low-is-good" }
+  }
+}
+```
+
+(`spcStatus`, `polarity` and `assurance` are optional and default to off — the
+chart equivalents are `interpretation`, `polarity` and `assurance`.)
 
 **Viewer — 12-month rolling window chart ending at the linked period:**
 

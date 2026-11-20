@@ -161,6 +161,35 @@ export interface MeasureSpec {
 }
 
 // ---------------------------------------------------------------------------
+// Measure intelligence (IPU milestone: interpretation + assurance)
+// ---------------------------------------------------------------------------
+
+/**
+ * Which side of a measure is favourable. Without it, out-of-control movement
+ * can be reported as "change detected" but never classified as improvement or
+ * deterioration — the burden of declaring quality direction sits with the
+ * report author (the register has none today), not the page.
+ */
+export type MeasurePolarity = 'high-is-good' | 'low-is-good';
+
+export const MEASURE_POLARITY_LABELS: Record<MeasurePolarity, string> = {
+  'high-is-good': 'Higher is better',
+  'low-is-good': 'Lower is better'
+};
+
+/**
+ * Target-based assurance (US07): does the recent window actually meet the
+ * declared target? Kept separate from variation on purpose — a measure can be
+ * "stable" (in control) and still off target, or improving and still below it.
+ */
+export interface BlockAssuranceConfig {
+  /** The measure's target value. */
+  target: number;
+  /** Favourable side of the target; drives the meet comparison (>= for high-is-good, <= for low-is-good). */
+  polarity: MeasurePolarity;
+}
+
+// ---------------------------------------------------------------------------
 // Blocks
 // ---------------------------------------------------------------------------
 
@@ -186,6 +215,16 @@ export interface KpiBlockConfig extends BlockBaseConfig {
   compareBucket?: TimeBucket;
   /** Tailwind-ish accent color for the KPI number / sparkline. */
   color?: string;
+  /**
+   * SPC variation status chip (US01): runs `computeSpc` over the KPI's own
+   * compare series and reports Improving / Stable / Concern / Change detected.
+   * Requires compareColumn + compareBucket (the series). Default-off.
+   */
+  spcStatus?: boolean;
+  /** Favourable direction for the measure; required to classify SPC movement as improvement vs deterioration. */
+  polarity?: MeasurePolarity;
+  /** Target-based assurance chip (US07). Default-off. */
+  assurance?: BlockAssuranceConfig;
 }
 
 export type ChartKind = 'bar' | 'line' | 'donut' | 'pie' | 'polarArea' | 'radar';
@@ -266,6 +305,17 @@ export interface ChartBlockConfig extends BlockBaseConfig {
   legend?: ChartLegendConfig;
   /** Optional fixed chart height in px. */
   height?: number;
+  /**
+   * Plain-English variation sentence (US04) rendered inside the SPC panel:
+   * "Evidence of deterioration detected…" / "No significant change detected…",
+   * always derived from the SPC rules + polarity, never month-to-month deltas.
+   * Needs `spc` on a time-series bar/line chart to have a home. Default-off.
+   */
+  interpretation?: boolean;
+  /** Favourable direction for the measure(s); required to classify SPC movement as improvement vs deterioration. */
+  polarity?: MeasurePolarity;
+  /** Target-based assurance chip (US07). Needs a time series. Default-off. */
+  assurance?: BlockAssuranceConfig;
 }
 
 export interface TableBlockConfig extends BlockBaseConfig {

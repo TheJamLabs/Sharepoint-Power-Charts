@@ -196,6 +196,47 @@ $spc-bad: #c50f1f;
   background: rgba(0, 0, 0, 0.05);
 }
 
+/* IPU intelligence chips (variation verdict + target assurance) */
+.kpiChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.assuranceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.intelChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.intelGood {
+  color: $spc-good;
+  background: rgba(15, 123, 15, 0.1);
+}
+
+.intelBad {
+  color: $spc-bad;
+  background: rgba(197, 15, 31, 0.1);
+}
+
+.intelMuted {
+  color: $spc-muted;
+  background: rgba(0, 0, 0, 0.05);
+}
+
 .sparkline {
   position: relative;
   height: 36px;
@@ -305,6 +346,29 @@ $spc-bad: #c50f1f;
 .spcNoSignals {
   color: $spc-good;
   margin-top: 4px;
+}
+
+.spcInterpretation {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid $spc-border;
+  font-weight: 600;
+}
+
+.spcInterpretationGood {
+  color: $spc-good;
+}
+
+.spcInterpretationBad {
+  color: $spc-bad;
+}
+
+.spcInterpretationMuted {
+  color: $spc-heading;
 }
 
 .spcDisclaimer {

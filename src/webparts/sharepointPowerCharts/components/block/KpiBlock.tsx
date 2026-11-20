@@ -2,6 +2,10 @@ import * as React from 'react';
 import { KpiBlockConfig, TimeBucket } from '../../data/types';
 import { DataRow } from '../../data/types';
 import { aggregateMeasure, buildTimeSeries, CategoryDatum } from '../../data/query';
+import { computeSpc, spcSignals } from '../../data/spc';
+import { assessVariation } from '../../data/interpretation';
+import { assessAssurance } from '../../data/assurance';
+import { AssuranceChip, VariationChip } from './IntelligenceChip';
 import { formatAggregated, formatNumber, formatPercent } from '../../utils/format';
 import styles from '../SharepointPowerCharts.module.scss';
 
@@ -58,12 +62,43 @@ export default class KpiBlock extends React.Component<KpiBlockProps, {}> {
       deltaChip = <span className={`${styles.kpiDelta} ${cls}`}>{deltaText}</span>;
     }
 
+    // Intelligent status (default-off): SPC variation verdict on this KPI's own
+    // series, plus a target-assurance chip that is deliberately separate.
+    const seriesValues = series.map((p) => p.value);
+    let variationChip: React.ReactNode = null;
+    if (config.spcStatus && config.compareColumn && series.length >= 2) {
+      const stats = computeSpc(seriesValues);
+      const signals = stats ? spcSignals(stats, seriesValues) : [];
+      const assessment = assessVariation({
+        stats,
+        signals,
+        polarity: config.polarity,
+        label: config.title || 'this measure'
+      });
+      variationChip = <VariationChip assessment={assessment} />;
+    }
+    let assuranceChip: React.ReactNode = null;
+    if (config.assurance && series.length >= 2) {
+      const result = assessAssurance({
+        assurance: config.assurance,
+        values: seriesValues,
+        label: config.title || 'this measure'
+      });
+      assuranceChip = <AssuranceChip result={result} />;
+    }
+
     return (
       <div>
         <div className={styles.kpiValue} style={{ color }}>
           {valueText}
         </div>
         {deltaChip}
+        {variationChip || assuranceChip ? (
+          <div className={styles.kpiChips}>
+            {variationChip}
+            {assuranceChip}
+          </div>
+        ) : null}
         {series.length > 1 && (
           <div className={styles.sparkline}>
             <Sparkline points={series} color={color} formatValue={formatValue} />
