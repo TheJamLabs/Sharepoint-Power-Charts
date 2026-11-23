@@ -198,6 +198,29 @@ export interface BlockLayout {
   cols: number;
 }
 
+/**
+ * Drill target for a block (US12): when set, the whole card acts as a link to
+ * a detail page, carrying the selection over. The URL is built from
+ * `urlTemplate` with `{Token}` placeholders resolved by `buildDrillUrl` in
+ * data/drill — a token named after a column takes the column's effective
+ * filter value (block filters first, then the linked filter store),
+ * `{instanceId}` takes the instance id, and `carryFilters` appends every
+ * active linked-filter value as `Column=value` query parameters so the detail
+ * page's instances can re-apply the same selection (`applyQueryParams`).
+ * Default-off: no block is clickable until a drill is configured.
+ */
+export interface BlockDrillConfig {
+  /** URL template; e.g. `/SitePages/Detail.aspx?measure={MeasureKey}`. */
+  urlTemplate: string;
+  /**
+   * Open the target in a new browser tab. Default true — a drill leaves the
+   * dashboard, so hijacking the current tab is opt-in.
+   */
+  openInNewTab?: boolean;
+  /** Append the active linked-filter values as query parameters (default false). */
+  carryFilters?: boolean;
+}
+
 export interface BlockBaseConfig {
   id: string;
   sourceId: string;
@@ -225,6 +248,8 @@ export interface KpiBlockConfig extends BlockBaseConfig {
   polarity?: MeasurePolarity;
   /** Target-based assurance chip (US07). Default-off. */
   assurance?: BlockAssuranceConfig;
+  /** Drill link (US12): the card opens a detail page with the current filters carried over. Default-off. */
+  drill?: BlockDrillConfig;
 }
 
 export type ChartKind = 'bar' | 'line' | 'donut' | 'pie' | 'polarArea' | 'radar';
@@ -316,6 +341,8 @@ export interface ChartBlockConfig extends BlockBaseConfig {
   polarity?: MeasurePolarity;
   /** Target-based assurance chip (US07). Needs a time series. Default-off. */
   assurance?: BlockAssuranceConfig;
+  /** Drill link (US12): the card opens a detail page with the current filters carried over. Default-off. */
+  drill?: BlockDrillConfig;
 }
 
 export interface TableBlockConfig extends BlockBaseConfig {
@@ -331,10 +358,29 @@ export interface TableBlockConfig extends BlockBaseConfig {
   limitRows?: number;
 }
 
+/**
+ * Register view block (US05): renders the measure's register row — definition,
+ * group, unit, aggregation, frequency, definition version, register title,
+ * gap note and governance status — by looking its measure key up in the
+ * instance's `status` register source. Read-only reference for the measure(s)
+ * the block filters on; no data aggregation happens. Only register columns
+ * that actually exist on the loaded row and hold a non-blank value are shown,
+ * so WS-A columns (e.g. Owner/Target) appear automatically once they exist.
+ */
+export interface MeasureInfoBlockConfig extends BlockBaseConfig {
+  type: 'measure-info';
+  /**
+   * Register columns to display, in order. Defaults to the standard register
+   * projection (`MEASURE_INFO_FIELDS` in data/measureInfo) when omitted.
+   */
+  fields?: string[];
+}
+
 export type BlockConfig =
   | KpiBlockConfig
   | ChartBlockConfig
-  | TableBlockConfig;
+  | TableBlockConfig
+  | MeasureInfoBlockConfig;
 
 export type BlockType = BlockConfig['type'];
 
@@ -473,6 +519,15 @@ export interface InstanceConfig {
    * the source is used, so the footer works without per-instance setup.
    */
   dataAsOfColumn?: string;
+  /**
+   * Drill receiver (US12) — default-off. When true, this instance parses
+   * `?Column=value` pairs from the page URL on load and pushes them into the
+   * shared linked-filter store, so the page opens pre-filtered for a detail
+   * drill sent by another page's `carryFilters`. The sender serializes its
+   * active linked-filter values verbatim, so the receiving instance simply
+   * re-applies them; only instances that opt in ever read the URL.
+   */
+  applyQueryParams?: boolean;
   /** For a hub: the dropdown definition. */
   hub?: HubConfig;
 }

@@ -15,6 +15,7 @@ import {
   AggregationType,
   BlockAssuranceConfig,
   BlockConfig,
+  BlockDrillConfig,
   BlockType,
   ChartBlockConfig,
   ChartKind,
@@ -26,6 +27,7 @@ import {
   InstanceConfig,
   InstanceRole,
   KpiBlockConfig,
+  MeasureInfoBlockConfig,
   MeasurePolarity,
   MeasureStatusConfig,
   OrderDir,
@@ -34,6 +36,7 @@ import {
   TimeBucket
 } from '../data/types';
 import { AGGREGATION_LABELS, FILTER_OPERATOR_LABELS, TIME_BUCKET_LABELS } from '../data/types';
+import { MEASURE_INFO_FIELDS } from '../data/measureInfo';
 import { DEMO_CSV_HEADER } from '../data/demoData';
 import { cloneInstance, emptyBlock, parseInstanceConfig, serializeInstanceConfig } from '../config/instanceConfig';
 import { shortId } from '../config/configStore';
@@ -431,6 +434,7 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
         options={[
           { key: 'kpi', text: 'KPI card' },
           { key: 'chart', text: 'Chart' },
+          { key: 'measure-info', text: 'Measure info (register)' },
           { key: 'table', text: 'Table' }
         ]}
         selectedKey={block.type}
@@ -518,6 +522,9 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
         break;
       case 'chart':
         body = this.renderChartEditor(block);
+        break;
+      case 'measure-info':
+        body = this.renderMeasureInfoEditor(block);
         break;
       case 'table':
         body = this.renderTableEditor(block);
@@ -670,6 +677,60 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
     );
   }
 
+  /**
+   * WS-E drill editor shared by the KPI and chart editors (US12, default-off).
+   * The card becomes a link to a detail page; `{Token}` placeholders resolve
+   * to filter values and `carryFilters` moves the linked-filter selection
+   * over as query parameters for the receiving page.
+   */
+  private renderDrillEditor(block: { drill?: BlockDrillConfig }): React.ReactNode {
+    const drill = block.drill;
+    return (
+      <>
+        <Toggle
+          label="Drill link (open a detail page)"
+          checked={!!drill}
+          onChange={(_e, checked) =>
+            this.editBlock({
+              drill: checked
+                ? {
+                    urlTemplate: drill ? drill.urlTemplate : '/SitePages/Detail.aspx?measure={MeasureKey}',
+                    openInNewTab: drill ? drill.openInNewTab : true,
+                    carryFilters: drill ? drill.carryFilters : false
+                  }
+                : undefined
+            })
+          }
+        />
+        {drill && (
+          <>
+            <TextField
+              label="Detail page URL template"
+              value={drill.urlTemplate}
+              placeholder="/SitePages/Detail.aspx?measure={MeasureKey}"
+              onChange={(_e, v) => this.editBlock({ drill: { ...drill, urlTemplate: v || '' } })}
+            />
+            <Toggle
+              label="Open in a new tab"
+              checked={drill.openInNewTab !== false}
+              onChange={(_e, checked) => this.editBlock({ drill: { ...drill, openInNewTab: !!checked } })}
+            />
+            <Toggle
+              label="Carry linked filters as query parameters"
+              checked={!!drill.carryFilters}
+              onChange={(_e, checked) => this.editBlock({ drill: { ...drill, carryFilters: !!checked } })}
+            />
+            <div style={{ color: '#a19f9d', fontSize: 12, marginTop: 4 }}>
+              Placeholders: {'{Column}'} takes the column&apos;s filter value (block filter first, then linked
+              filters), {'{instanceId}'} this instance. Carried filters re-apply on the target page&apos;s instances
+              that have &quot;Apply page-URL filter params&quot; enabled.
+            </div>
+          </>
+        )}
+      </>
+    );
+  }
+
   private renderKpiEditor(block: KpiBlockConfig): React.ReactNode {
     const colDisabled = this.state.columnsLoading;
     return (
@@ -717,6 +778,7 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
           onChange={(_e, opt) => opt && this.editBlock({ polarity: opt.key ? (opt.key as MeasurePolarity) : undefined })}
         />
         {this.renderAssuranceEditor(block)}
+        {this.renderDrillEditor(block)}
       </>
     );
   }
@@ -906,6 +968,7 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
             {this.renderAssuranceEditor(block)}
           </>
         )}
+        {this.renderDrillEditor(block)}
         <Toggle
           label="Show legend"
           checked={legend.show}
@@ -930,6 +993,55 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
           value={block.height !== undefined ? String(block.height) : ''}
           onChange={(_e, v) => this.editBlock({ height: v ? Number(v) : undefined })}
         />
+      </>
+    );
+  }
+
+  /**
+   * WS-D measure-info editor (US05): which register columns the block shows.
+   * Reads the instance's approval-status register (configured below the block
+   * editors), so its columns drive the multi-select. Default-off: the block
+   * renders nothing until it exists and the register is set.
+   */
+  private renderMeasureInfoEditor(block: MeasureInfoBlockConfig): React.ReactNode {
+    const status = this.state.config.status;
+    const registerCols = this.state.statusColumns;
+    const selectable = registerCols.length ? registerCols : [];
+    const chosen = block.fields && block.fields.length > 0 ? block.fields : MEASURE_INFO_FIELDS;
+    const selectedKeys = chosen.filter((c) => selectable.indexOf(c) !== -1);
+    return (
+      <>
+        {!status ? (
+          <MessageBar messageBarType={MessageBarType.info} isMultiline styles={{ root: { margin: '8px 0' } }}>
+            This block shows a measure&apos;s register row. Configure the approval-status register in the
+            &quot;Approval status register&quot; section below so it has a register to read.
+          </MessageBar>
+        ) : null}
+        {selectable.length === 0 ? (
+          <MessageBar messageBarType={MessageBarType.warning} isMultiline styles={{ root: { margin: '8px 0' } }}>
+            Register columns are not loaded yet — choose a register source above and reopen this editor to pick fields.
+          </MessageBar>
+        ) : (
+          <Dropdown
+            label="Fields to show (register columns)"
+            multiSelect
+            placeholder="Default: standard register view"
+            options={selectable.map((c) => ({ key: c, text: c, title: c }))}
+            selectedKeys={selectedKeys}
+            onChange={(_e, opt) => {
+              if (!opt) {
+                return;
+              }
+              const cur = chosen.filter((c) => c !== String(opt.key));
+              this.editBlock({ fields: opt.selected ? [...cur, String(opt.key)] : cur });
+            }}
+          />
+        )}
+        <div style={{ color: '#a19f9d', fontSize: 12, marginTop: 4 }}>
+          Shows the register row for the measure key(s) this block filters on (see &quot;Block filters&quot; below).
+          A field renders only when the register row actually carries a value, so WS-A columns (Owner/Source/Target)
+          appear automatically once the register has them.
+        </div>
       </>
     );
   }
@@ -1206,6 +1318,22 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
               }}
               styles={{ root: { marginTop: 12 } }}
             />
+            <Toggle
+              label="Apply page-URL filter params (?Column=value)"
+              checked={!!config.applyQueryParams}
+              onChange={(_e, checked) => {
+                const next = cloneInstance(config);
+                next.applyQueryParams = !!checked;
+                this.commit(next);
+              }}
+              styles={{ root: { marginTop: 12 } }}
+              onText="On"
+              offText="Off"
+            />
+            <div style={{ color: '#a19f9d', fontSize: 12, marginTop: 4 }}>
+              When another page opens this one with e.g. ?ServiceKey=IPU&amp;MonthLabel=Aug, apply those values to the
+              shared linked filters on load. Needed on the drill target page&apos;s instances; default off.
+            </div>
             <Toggle
               label="Debug diagnostics in card"
               onChange={(_e, checked) => {

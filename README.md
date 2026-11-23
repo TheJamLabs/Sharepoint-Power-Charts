@@ -19,6 +19,14 @@ Configured entirely in the web part property pane, reports are composed from **b
 - **Block-based reports** — a page of blocks: KPI cards, charts and tables, each bound to its own data source and measure.
   - **KPI cards** — big number with month-over-month delta ("vs prev"), per-point sparkline with hover tooltips, and an optional **SPC status chip** (Improving / Stable / Concern) computed on the card's own series window.
   - **Charts** — bar, line, donut, pie, polar and radar, built on Chart.js 4.
+  - **Measure info cards** — a read-only register view: renders the measure's
+    registered definition (group, unit, aggregation, frequency, gap note,
+    governance status) from a measure register, showing only the columns that
+    actually exist on the row.
+  - **Drill links** — any KPI or chart card can become a link to a detail page,
+    built from a URL template (`{Column}` / `{instanceId}` placeholders) with
+    the active linked filters optionally carried over as query parameters and
+    re-applied by receivers on the target page.
   - **SPC support** — statistical process control reference lines (centre / UCL / LCL) with an inline summary on bar and line time-series, plus a deterministic **plain-English interpretation** sentence and per-series **target-assurance chips** (on / off / mixed vs target) — all config-driven and off until switched on.
   - **Tables** — raw or aggregated views with configurable columns and filters.
 - **Filter hub** — a web part instance can act as a *hub* hosting linked dropdowns; viewer instances on the same page attach to it and update live when the hub's filters change.
@@ -70,7 +78,7 @@ npx gulp test-only   # fast loop: jest only (skips the bundle)
 npx gulp test        # serial(bundle, jest) — full verification
 ```
 
-Run jest under **Node 18.x** (the SPFx rig is not compatible with newer Node majors). Test files live in `tests/` at the repo root and cover the deterministic interpretation sentences and assurance classification (including the SPC polarity mapping and the freshest-signal rule).
+Run jest under **Node 18.x** (the SPFx rig is not compatible with newer Node majors). Test files live in `tests/` at the repo root and cover the deterministic interpretation sentences, assurance classification (including the SPC polarity mapping and the freshest-signal rule), the drill URL contract (token insertion, carried-filter encoding, query-param parsing) and the measure-info register-row projection (friendly labels, blank/missing-column skipping, custom field lists).
 
 ## How it works
 
@@ -106,7 +114,7 @@ src/
       block/                            ChartBlock, KpiBlock, TableBlock, IntelligenceChip
     controls/InstanceEditorControl.tsx  Property-pane report editor
     config/                             Versioned config, presets, store
-    data/                               Adapters, CSV normalizer, query engine, SPC (spc.ts), interpretation, assurance
+    data/                               Adapters, CSV normalizer, query engine, SPC (spc.ts), interpretation, assurance, drill URLs (drill.ts), measure-info projection (measureInfo.ts)
     filter/filterStore.ts               Shared linked-filter store
     utils/format.ts                     Number/date formatting
 ```

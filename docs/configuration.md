@@ -18,7 +18,7 @@ one of two jobs (its **role**):
 
 | Role | What it does |
 |---|---|
-| **Viewer** | Renders exactly **one block** — a KPI card, a chart, or a table — from one data source. |
+| **Viewer** | Renders exactly **one block** — a KPI card, a chart, a table, or a measure-info register view — from one data source. |
 | **Hub** | Renders **linked filter dropdowns** (e.g. Service, Financial year). No block itself — it exists to filter the viewers. |
 
 Instances on the same page share a *linked filter store*: when someone picks a
@@ -65,11 +65,11 @@ report shows exactly what that user is allowed to see.
 
 ---
 
-## 3. Blocks — settings common to all three types
+## 3. Blocks — settings common to all block types
 
 | Property | Meaning |
 |---|---|
-| **Type** | KPI, Chart, or Table. You pick this first — the rest of the form changes. |
+| **Type** | KPI, Chart, Table, or Measure info (register). You pick this first — the rest of the form changes. |
 | **Title** | The card's heading. |
 | **Source** | Which data source (from *Data sources*) this block reads. |
 | **Width (cols)** | Block width in the 12-column grid (`layout.cols`). 12 = full width, 6 = half, 4 = third. |
@@ -107,6 +107,7 @@ chip** comparing the number against the previous period.
 | **SPC status chip** | Optional. Needs **Compare column** set. Badges the card with the SPC verdict on its own series window: `Improving` / `Stable` / `Concern` / `Change detected` / `Cannot assess` (see below). Off by default. |
 | **Polarity** | Which direction counts as good: `Higher is better` / `Lower is better`, or `None`. Drives the SPC status wording — with `None` an out-of-control card reads as the unclassified `Change detected`. Also reused by the chart interpretation (§5). |
 | **Target assurance chip** | Optional. Switch on and set a **Target value** + **Target polarity** to classify the card's recent window against the target: `On track` / `Off track` / `Mixed vs target` (see below). Off by default. |
+| **Drill link** | Optional. Makes the whole card a link to a detail page built from a URL template — see the *Drill link* subsection at the end of §5 (shared with charts). Off by default. |
 
 ### How the delta chip works ("vs prev")
 
@@ -165,6 +166,7 @@ meaningful changed, and are we on target?":
 | **Stacked** | On/off — for bar charts with several Y columns or multiple series. |
 | **Legend** | Show/hide and position (top / bottom / left / right). |
 | **Height** | Optional fixed chart height in px (defaults to an automatic fit). |
+| **Drill link** | Optional. Makes the whole chart card a link to a detail page built from a URL template — see the *Drill link* subsection below. Off by default. |
 
 ### SPC control charts
 
@@ -232,7 +234,54 @@ Behaviour notes:
 
 ---
 
-## 6. Table blocks
+### Drill link (KPI cards and charts)
+
+Switch **Drill link** on for a KPI or chart card to make the **whole card
+clickable** — it opens the detail page for the measure the card shows (keyboard:
+`Enter` / `Space` on the focused card). The link is built from a **URL template**,
+e.g. `/SitePages/Detail.aspx?measure={MeasureKey}`.
+
+| Property | Meaning |
+|---|---|
+| **Detail page URL template** | The page + query/path, with `{Token}` placeholders. A `{Column}` token becomes that column's **effective filter value** (the block's own filters first, then linked-filter values); `{instanceId}` becomes this instance's id. A token with no value becomes an empty string (an optional segment can be left in for an unselected column); an unknown placeholder is left **literal**, so a template typo stays visible in the URL instead of hiding. |
+| **Open in a new tab** | Default **on** — a drill leaves the dashboard; the card navigates in place only when switched off. |
+| **Carry linked filters as query parameters** | Appends every non-empty linked-filter value as encoded `Column=value` parameters (`?` when the template has none, `&` when it already has a query). The receiving page re-applies them to instances that have **Apply page-URL filter params** switched on. Default off. |
+
+Example: with `Service` and `Month` selected in a hub, the template
+`/SitePages/Detail.aspx?measure={MeasureKey}` with *carry* on links to
+`/SitePages/Detail.aspx?measure=ADM_TOTAL&Service=IPU&Month=2026-09` (values
+URL-encoded).
+
+---
+
+## 6. Measure info blocks
+
+A **Measure info** block renders the **registered definition** of the measure(s)
+the block filters on — the row from the *measure register* that stands behind the
+numbers (definition, group, unit, aggregation, frequency, definition version,
+register title, gap note, governance status). It is a read-only reference card:
+no aggregation, no chart, no drill.
+
+| Property | Meaning |
+|---|---|
+| **Type** | Measure info (register). The block needs the register list declared as a data source **and** configured as the instance's *Status register* (§9) — without either, the card renders a *"No register"* placeholder, never an error. |
+| **Fields to show** | The register columns displayed, in order (multi-select drop-down; toggle on/off like the chart Y columns). Defaults to the standard projection: Measure, Group, Unit, Aggregation, Frequency, Decimal places, Definition version, Register title, Notes / gap, Governance status. |
+
+How it behaves:
+
+- The measure keys come from the block's filters on the **key filter column** —
+  the same mapping the status badges use (§9), so filters on the data list's
+  `MeasureKey` resolve against the register's `publication_key` correctly.
+- Only register columns that **exist on the loaded row with a non-blank value**
+  are shown — register columns added later (e.g. Owner / Source / Target once the
+  governance process publishes them) appear automatically; an empty register cell
+  renders nothing rather than a blank line.
+- Multiple matching keys (e.g. an `in` filter) render one card section per key.
+- No matching key → a *"No register row"* placeholder.
+
+---
+
+## 7. Table blocks
 
 | Property | Meaning |
 |---|---|
@@ -244,7 +293,7 @@ Behaviour notes:
 
 ---
 
-## 7. Filter hubs
+## 8. Filter hubs
 
 A hub renders one dropdown per **field**. Its configuration is:
 
@@ -278,7 +327,7 @@ optional **Title** heading.
 
 ---
 
-## 8. Data as of, debug strip, and status badges (viewers)
+## 9. Data as of, debug strip, and status badges (viewers)
 
 All three live in the viewer part of the pane.
 
@@ -337,7 +386,7 @@ One pill is rendered per distinct status of each measure key the block shows
 
 ---
 
-## 9. Export / Import
+## 10. Export / Import
 
 The report configuration is a single **versioned JSON document**
 (`schemaVersion: 1`), validated on import with a JSON Schema (AJV), so a
@@ -353,9 +402,10 @@ the pane, so the help is one click away without opening the repository.
   instance config (must contain an `instanceId`); older exported configs are
   upgraded to the current schema version on import and the errors list shows
   precisely which fields failed validation. The intelligence keys
-  (`spcStatus`, `interpretation`, `polarity`, `assurance`) are optional and
-  default to **off**, so older exports round-trip unchanged at
-  `schemaVersion: 1`.
+  (`spcStatus`, `interpretation`, `polarity`, `assurance`), the drill link
+  (`drill`), the `applyQueryParams` instance flag, and the `fields` list on
+  measure-info blocks are all optional and default to their neutral setting,
+  so older exports round-trip unchanged at `schemaVersion: 1`.
 
 > Because every block/source reference lives in the JSON, a report can be
 > authored, reviewed, and pasted between sites or tenants without touching
@@ -364,7 +414,7 @@ the pane, so the help is one click away without opening the repository.
 
 ---
 
-## 10. Presets
+## 11. Presets
 
 When an instance is created it starts from a **preset** — a pre-authored
 report over the demo dataset (e.g. the *Sales dashboard*: KPI cards, a sales
@@ -374,7 +424,7 @@ progress. Presets are the fastest way to learn what each block type can do.
 
 ---
 
-## 11. Example configurations
+## 12. Example configurations
 
 These are real shapes you get from the editor (abridged for readability).
 
@@ -397,6 +447,7 @@ These are real shapes you get from the editor (abridged for readability).
     "measure": { "column": "Value", "agg": "sum" },
     "compareColumn": "PeriodStart",
     "compareBucket": "month",
+    "drill": { "urlTemplate": "/SitePages/Detail.aspx?measure={MeasureKey}", "carryFilters": true },
     "filter": [{ "column": "MeasureKey", "op": "eq", "value": "SAL_TOTAL" }]
   }
 }
@@ -428,6 +479,35 @@ These are real shapes you get from the editor (abridged for readability).
 
 (`spcStatus`, `polarity` and `assurance` are optional and default to off — the
 chart equivalents are `interpretation`, `polarity` and `assurance`.)
+
+**Viewer — measure info card (register definition, e.g. one IPU census measure):**
+
+```json
+{
+  "schemaVersion": 1,
+  "instanceId": "inst-mi1",
+  "role": "viewer",
+  "sources": [
+    { "id": "dat", "kind": "list", "listId": "a8078081-48b8-4952-8b19-6239a20d7e3e", "name": "DW-EPR-Measure-Data" },
+    { "id": "reg", "kind": "list", "listId": "4ac4ccae-bfac-4668-9075-4996cfbb20b3", "name": "DW-EPR-Measure-Register" }
+  ],
+  "useLinkedFilters": true,
+  "block": {
+    "id": "blk-mi1",
+    "sourceId": "reg",
+    "type": "measure-info",
+    "title": "IPU admissions",
+    "layout": { "cols": 12 },
+    "filter": [{ "column": "MeasureKey", "op": "eq", "value": "IPU_ADMITTED" }]
+  },
+  "status": {
+    "sourceId": "reg",
+    "keyFilterColumn": "MeasureKey",
+    "keyColumn": "publication_key",
+    "statusColumn": "GovernanceStatus"
+  }
+}
+```
 
 **Viewer — 12-month rolling window chart ending at the linked period:**
 
@@ -488,7 +568,7 @@ chart equivalents are `interpretation`, `polarity` and `assurance`.)
 
 ---
 
-## 12. Limits and operational notes
+## 13. Limits and operational notes
 
 - **5,000 rows per REST query** — the classic SharePoint list limit. The web
   part pushes `$filter` to the server and paginates, but a *fully unfiltered*

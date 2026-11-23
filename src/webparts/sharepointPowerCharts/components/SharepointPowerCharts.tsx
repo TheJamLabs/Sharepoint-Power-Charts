@@ -1,7 +1,9 @@
 import * as React from 'react';
 import { Spinner } from '@fluentui/react';
-import { DataRow, FilterClause, IDataSource, InstanceConfig, LoadedSource, BlockConfig, ChartTimeWindow, SourceCacheInfo, FILTER_OPERATOR_LABELS, AGGREGATION_LABELS } from '../data/types';
+import { DataRow, FilterClause, IDataSource, InstanceConfig, LoadedSource, BlockConfig, ChartTimeWindow, MeasureInfoBlockConfig, SourceCacheInfo, FILTER_OPERATOR_LABELS, AGGREGATION_LABELS } from '../data/types';
 import { applyFilters, buildChartSeries, buildWindowedChartSeries, latestDataTimestamp, latestDate, parseAnchorToDate } from '../data/query';
+import { buildDrillUrl, parseDrillParams } from '../data/drill';
+import { measureInfoEntries } from '../data/measureInfo';
 import { formatDate } from '../utils/format';
 import { linkedFilterStore } from '../filter/filterStore';
 import KpiBlock from './block/KpiBlock';
@@ -53,6 +55,7 @@ export default class SharepointPowerCharts extends React.Component<SharepointPow
 
   public componentDidMount(): void {
     this.attachStore();
+    this.applyDrillParams();
     // Hubs load their own source inside FilterHub; only viewers load here.
     if (!this.isHub()) {
       this.attachListRefresh();
@@ -220,6 +223,157 @@ export default class SharepointPowerCharts extends React.Component<SharepointPow
           }
         }
       );
+  }
+
+  /**
+   * WS-E receiver (US12) — default-off (`applyQueryParams`). Reads
+   * `?Column=value` pairs from the page URL once on mount and pushes them into
+   * the shared linked-filter store, so this instance and every linked viewer
+   * on the page open pre-filtered by a drill sender's carried filters. The
+   * store is shared and `set` is a no-op when a value is unchanged, so the
+   * call is idempotent across co-located instances.
+   */
+  private applyDrillParams(): void {
+    const config = this.props.config;
+    if (!config.applyQueryParams || typeof window === 'undefined' || !window.location) {
+      return;
+    }
+    const params = parseDrillParams(window.location.search);
+    for (const col in params) {
+      if (Object.prototype.hasOwnProperty.call(params, col)) {
+        linkedFilterStore.set(col, params[col]);
+      }
+    }
+  }
+
+  /** The block's drill config, when the block type supports drilling (KPI/chart). */
+  private drillOf(block: BlockConfig): { urlTemplate: string; openInNewTab?: boolean; carryFilters?: boolean } | null {
+    if (block.type !== 'kpi' && block.type !== 'chart') {
+      return null;
+    }
+    const drill = block.drill;
+    return drill && drill.urlTemplate ? drill : null;
+  }
+
+  /**
+   * The drill token map: the token named after a column takes the column's
+   * effective filter value — the block's own `eq`/`in` clauses first (so a
+   * block-scoped measure filter always wins), then the linked filter store —
+   * plus `{instanceId}`. Columns named but currently unselected resolve to ''.
+   */
+  private drillTokens(block: BlockConfig): Record<string, string> {
+    const tokens: Record<string, string> = {};
+    const put = (col: string, v: unknown): void => {
+      if (!col || v === null || v === undefined) {
+        return;
+      }
+      const s = String(v);
+      if (s === '' || Object.prototype.hasOwnProperty.call(tokens, col)) {
+        return;
+      }
+      tokens[col] = s;
+    };
+    (block.filter || []).forEach((c) => {
+      if (!c.column) {
+        return;
+      }
+      if (c.op === 'eq') {
+        put(c.column, c.value);
+      } else if (c.op === 'in' && Array.isArray(c.value) && c.value.length > 0) {
+        put(c.column, c.value[0]);
+      }
+    });
+    const snapshot = linkedFilterStore.snapshot();
+    for (const col in snapshot) {
+      if (Object.prototype.hasOwnProperty.call(snapshot, col)) {
+        put(col, snapshot[col]);
+      }
+    }
+    tokens.instanceId = this.props.config.instanceId;
+    return tokens;
+  }
+
+  /** The resolved drill URL for a block, or null when the block has no drill. */
+  private drillUrl(block: BlockConfig): string | null {
+    const drill = this.drillOf(block);
+    if (!drill) {
+      return null;
+    }
+    const carry = drill.carryFilters ? linkedFilterStore.snapshot() : undefined;
+    return buildDrillUrl(drill.urlTemplate, this.drillTokens(block), carry);
+  }
+
+  /** Open a drill URL, in a new tab by default (a drill leaves the dashboard). */
+  private openDrill(url: string, openInNewTab: boolean): void {
+    if (typeof window === 'undefined' || !window.location) {
+      return;
+    }
+    if (openInNewTab) {
+      window.open(url, '_blank');
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  /**
+   * WS-D measure-info block (US05): the measure's register row, looked up by
+   * the block's measure key(s) in the instance's `status` register source.
+   * Read-only — the register is authoritative; only columns present on the
+   * row with a non-blank value render (so later WS-A columns appear when they
+   * exist). Fails soft: no register configured or no matching row renders a
+   * short explanatory placeholder, never an error.
+   */
+  private renderMeasureInfo(block: MeasureInfoBlockConfig): React.ReactNode {
+    const status = this.props.config.status;
+    const loaded = this.state.statusLoaded;
+    if (!status || !loaded) {
+      return (
+        <div className={styles.empty}>
+          <p className={styles.emptyTitle}>No register</p>
+          <p>Configure the approval-status register for this instance to show measure definitions.</p>
+        </div>
+      );
+    }
+    const keyColumn = status.keyColumn || 'MeasureKey';
+    const keys = this.statusKeyValues(block);
+    const rows: DataRow[] = [];
+    keys.forEach((key) => {
+      if (rows.some((r) => String(r[keyColumn] ?? '') === key)) {
+        return;
+      }
+      for (let i = 0; i < loaded.rows.length; i++) {
+        if (String(loaded.rows[i][keyColumn] ?? '') === key) {
+          rows.push(loaded.rows[i]);
+          break;
+        }
+      }
+    });
+    if (rows.length === 0) {
+      return (
+        <div className={styles.empty}>
+          <p className={styles.emptyTitle}>No register row</p>
+          <p>No register entry matches this block&apos;s measure key(s).</p>
+        </div>
+      );
+    }
+    return (
+      <div>
+        {rows.map((row) => {
+          const key = String(row[keyColumn] ?? '');
+          const entries = measureInfoEntries(row, block.fields);
+          return (
+            <div key={key} className={styles.measureInfo}>
+              {entries.map((e) => (
+                <div key={e.field} className={styles.measureInfoRow}>
+                  <span className={styles.measureInfoLabel}>{e.label}</span>
+                  <span className={styles.measureInfoValue}>{e.value}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    );
   }
 
   /**
@@ -607,6 +761,9 @@ export default class SharepointPowerCharts extends React.Component<SharepointPow
         case 'chart':
           blockBody = <ChartBlock config={block} rows={rows} anchorDate={this.windowAnchor(block)} />;
           break;
+        case 'measure-info':
+          blockBody = this.renderMeasureInfo(block);
+          break;
         case 'table':
           blockBody = <TableBlock config={block} rows={rows} columns={columns} />;
           break;
@@ -617,9 +774,32 @@ export default class SharepointPowerCharts extends React.Component<SharepointPow
     }
 
     const dataAsOf = this.dataAsOf();
+    // WS-E (US12): a block with a drill config makes the whole card a link to
+    // the detail page, carrying the selection over as query parameters.
+    const drillUrl = this.drillUrl(block);
+    const drill = this.drillOf(block);
+    const drillLabel = drill
+      ? `Open detail page for ${block.title || this.props.config.instanceId}`
+      : undefined;
+    const cardProps = drill && drillUrl
+      ? {
+          role: 'link',
+          tabIndex: 0,
+          'aria-label': drillLabel,
+          title: drillLabel,
+          className: styles.card + ' ' + styles.drillTarget,
+          onClick: () => this.openDrill(drillUrl, drill.openInNewTab !== false),
+          onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              this.openDrill(drillUrl, drill.openInNewTab !== false);
+            }
+          }
+        }
+      : {};
 
     return (
-      <div className={styles.card}>
+      <div className={styles.card} {...cardProps}>
         {cardTitle}
         <div className={styles.cardBody}>{body}</div>
         {dataAsOf ? (

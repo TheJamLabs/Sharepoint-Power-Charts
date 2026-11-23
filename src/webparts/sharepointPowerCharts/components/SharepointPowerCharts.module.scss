@@ -123,6 +123,45 @@ $spc-bad: #c50f1f;
   min-height: 0;
 }
 
+/* WS-E (US12): a block with a drill config makes the whole card a link. */
+.drillTarget {
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: $spc-shadow-hover;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #0f6cbd;
+    outline-offset: 2px;
+  }
+}
+
+/* WS-D (US05): measure-info block — the measure's register row. */
+.measureInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.measureInfoRow {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.measureInfoLabel {
+  flex: 0 0 150px;
+  color: $spc-muted;
+}
+
+.measureInfoValue {
+  font-weight: 600;
+  color: $spc-heading;
+  word-break: break-word;
+}
+
 .cardFooter {
   margin-top: 12px;
   padding-top: 8px;

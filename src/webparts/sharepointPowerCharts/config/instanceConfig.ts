@@ -36,6 +36,7 @@ const INSTANCE_SCHEMA: object = {
     useLinkedFilters: { type: 'boolean' },
     debug: { type: 'boolean' },
     dataAsOfColumn: { type: 'string' },
+    applyQueryParams: { type: 'boolean' },
     status: {
       type: 'object',
       properties: {
@@ -76,9 +77,19 @@ const INSTANCE_SCHEMA: object = {
         id: { type: 'string' },
         sourceId: { type: 'string' },
         title: { type: 'string' },
-        type: { enum: ['kpi', 'chart', 'table'] },
+        type: { enum: ['kpi', 'chart', 'table', 'measure-info'] },
         layout: { type: 'object', properties: { cols: { type: 'integer' } } },
         measure: { type: 'object', properties: { column: { type: 'string' }, agg: { type: 'string' } } },
+        fields: { type: 'array', items: { type: 'string' } },
+        drill: {
+          type: 'object',
+          properties: {
+            urlTemplate: { type: 'string' },
+            openInNewTab: { type: 'boolean' },
+            carryFilters: { type: 'boolean' }
+          },
+          required: ['urlTemplate']
+        },
         compareColumn: { type: 'string' },
         compareBucket: { enum: ['day', 'week', 'month', 'quarter', 'year', 'none'] },
         color: { type: 'string' },
@@ -242,6 +253,13 @@ export function emptyBlock(type: BlockConfig['type'], sourceId: string): BlockCo
       stacked: false,
       spc: false,
       legend: { show: false, position: 'bottom' }
+    };
+  }
+  if (type === 'measure-info') {
+    return {
+      ...base,
+      type: 'measure-info',
+      title: 'Measure info'
     };
   }
   return {
