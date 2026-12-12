@@ -42,13 +42,16 @@ jobs:
         with:
           fetch-depth: 0        # gitleaks needs history for full-history scans
 
+      # Self-hosted macOS runner runs as a non-admin user; setup-python's
+      # default hosted-toolcache path (/Users/runner/hostedtoolcache) is not
+      # writable. Point RUNNER_TOOL_CACHE at a writable dir instead —
+      # setup-python@v5 honours it (cache-root is not a valid input).
+      - name: Set writable tool cache
+        run: echo "RUNNER_TOOL_CACHE=$RUNNER_TEMP/tool-cache" >> "$GITHUB_ENV"
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          # Self-hosted macOS runner runs as a non-admin user; setup-python's
-          # default hosted-toolcache path (/Users/runner/hostedtoolcache) is
-          # not writable. Keep the tool cache inside the runner work dir.
-          cache-root: ${{ runner.temp }}/tool-cache
 
       # ---- install scanners (runner-local, per the CAR policy) ----
       # pin versions for reproducibility; bump deliberately
