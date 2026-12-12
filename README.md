@@ -67,18 +67,27 @@ npx gulp package-solution --ship   # emits solution/sharepoint-power-charts.sppk
 
 Upload the `.sppkg` to the tenant app catalog and add the web part to any site. No tenant-wide permissions are requested — the web part reads exactly what the signed-in user can already see.
 
-> **CI/CD** — every push to `main` runs the [release pipeline](.github/workflows/release.yml): it blocks unless `config/package-solution.json` `solution.version` was bumped past the last release (with `package.json` matching), then builds the ship package and publishes the `.sppkg` as a GitHub Release. Bump the version in your commit to publish.
+> **CI/CD** — every push and pull request runs the [CI test+lint gate](.github/workflows/ci.yml) (jest suite + ESLint on Node 18.x). Every push to `main` then runs the [release pipeline](.github/workflows/release.yml): it blocks unless `config/package-solution.json` `solution.version` was bumped past the last release (with `package.json` matching), then builds the ship package and publishes the `.sppkg` as a GitHub Release. Bump the version in your commit to publish. A daily [CAR assurance pipeline](.github/workflows/assurance-daily.yml) runs a dependency vulnerability scan and publishes an auditable record under `.agents/car/`.
 
 ### Tests
 
-Pure logic modules (interpretation, assurance, SPC) are unit-tested with **jest 26 + ts-jest 26**:
+Pure logic modules are unit-tested with **jest 26 + ts-jest 26**:
 
 ```bash
 npx gulp test-only   # fast loop: jest only (skips the bundle)
 npx gulp test        # serial(bundle, jest) — full verification
 ```
 
-Run jest under **Node 18.x** (the SPFx rig is not compatible with newer Node majors). Test files live in `tests/` at the repo root and cover the deterministic interpretation sentences, assurance classification (including the SPC polarity mapping and the freshest-signal rule), the drill URL contract (token insertion, carried-filter encoding, query-param parsing) and the measure-info register-row projection (friendly labels, blank/missing-column skipping, custom field lists).
+Run jest under **Node 18.x** (the SPFx rig is not compatible with newer Node majors). Test files live in `tests/` at the repo root and cover:
+
+- the deterministic **interpretation** sentences and **assurance** classification (including the SPC polarity mapping and the freshest-signal rule),
+- the **SPC** engine: control limits (centre / UCL / LCL from the mean moving range), insufficient-data returns, the Nelson / Western Electric runs rules (R1–R5) and signal direction,
+- the **query engine**: grouping keys, time bucketing (day / week / month / quarter / year), all seven aggregations (including ratio semantics), filter operators (including compact `YYYYMMDD` treated as a date), filter-expression parsing, ordered distinct values, month-label anchors, the chart/window builders with zero-filled gaps, and "Data as of" resolution,
+- the **normalizer**: column-kind detection (with nullish-token handling), value coercion edge cases and CSV normalization,
+- the **adapters**: field flattening (dates, `DD/MM/YYYY`, @pnp-style shapes), the SharePoint list source through a fake fetcher at the data-layer boundary, cache invalidation on a new raw fetch, the demo source and the factory fallbacks,
+- the **drill URL** contract (token insertion, carried-filter encoding, query-param parsing) and the **measure-info** register-row projection (friendly labels, blank/missing-column skipping, custom field lists).
+
+Continuous integration runs the same suite plus ESLint on every push and pull request (`.github/workflows/ci.yml`), and the release pipeline is gated on that result.
 
 ## How it works
 
