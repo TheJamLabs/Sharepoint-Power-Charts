@@ -45,6 +45,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          # Self-hosted macOS runner runs as a non-admin user; setup-python's
+          # default hosted-toolcache path (/Users/runner/hostedtoolcache) is
+          # not writable. Keep the tool cache inside the runner work dir.
+          cache-root: ${{ runner.temp }}/tool-cache
 
       # ---- install scanners (runner-local, per the CAR policy) ----
       # pin versions for reproducibility; bump deliberately
@@ -52,9 +56,13 @@ jobs:
         run: pip install pip-audit==2.9.0
 
       - name: Install trivy
+        # macOS ARM64: install.sh needs sudo for /usr/local/bin, so install
+        # into the runner's tool dir and put it on PATH for later steps.
         run: |
+          mkdir -p "$RUNNER_TEMP/tools"
           curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
-            | sh -s -- -b /usr/local/bin v0.61.1
+            | sh -s -- -b "$RUNNER_TEMP/tools" v0.61.1
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Install gitleaks
         # macOS ARM64 binary; install into the runner tool dir (no sudo).
