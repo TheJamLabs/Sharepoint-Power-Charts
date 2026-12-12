@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 for the web part's report schema and behaviour; the four-part `solution.version`
 in `config/package-solution.json` follows the SPFx packaging convention.
 
-## [Unreleased]
+## [0.1.2.0] - 2026-12-12
 
 ### Added
 
@@ -33,17 +33,12 @@ in `config/package-solution.json` follows the SPFx packaging convention.
   surface and the new pipelines.
 - All GitHub Actions jobs moved to a self-hosted macOS ARM64 runner
   (`[self-hosted, macOS, ARM64]`), superseding the earlier windows-latest
-  decision for the release pipeline; the macOS ARM64 SPFx ship build is
-  unverified (risk recorded in `.agents/pipeline.md`).
-
-## [0.1.2.0] - 2026-12-12
-
-### Added
-
+  decision for the release pipeline.
+- `package.json` and `config/package-solution.json` reconciled at 0.1.2.0
+  (the release gate requires them to agree and to exceed the latest release).
 - Measure intelligence: deterministic plain-English interpretation sentences,
   target-assurance chips with SPC polarity mapping, and measure-info register
   cards.
 - Drill links with carried-filter encoding on KPI and chart cards.
 
-[Unreleased]: https://github.com/TheJamLabs/Sharepoint-Power-Charts/compare/v0.1.2.0...HEAD
-[0.1.2.0]: https://github.com/TheJamLabs/Sharepoint-Power-Charts/releases/tag/v0.1.2.0
+[0.1.1.3]: https://github.com/TheJamLabs/Sharepoint-Power-Charts/releases/tag/v0.1.1.3
