@@ -66,12 +66,15 @@ jobs:
         run: pip install pip-audit==2.9.0
 
       - name: Install trivy
-        # macOS ARM64: install.sh needs sudo for /usr/local/bin, so install
-        # into the runner's tool dir and put it on PATH for later steps.
+        # macOS ARM64: download the release archive directly instead of using
+        # install.sh (it fails on the non-admin self-hosted runner), and put
+        # the binary on PATH for later steps. v0.77.0: the previously pinned
+        # v0.61.1 release tag no longer exists upstream (404).
         run: |
           mkdir -p "$RUNNER_TEMP/tools"
-          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
-            | sh -s -- -b "$RUNNER_TEMP/tools" v0.61.1
+          curl -sSfL -o "$RUNNER_TEMP/trivy.tgz" \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-ARM64.tar.gz
+          tar -xzf "$RUNNER_TEMP/trivy.tgz" -C "$RUNNER_TEMP/tools" trivy
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Install gitleaks
