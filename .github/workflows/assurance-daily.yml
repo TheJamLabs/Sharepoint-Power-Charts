@@ -44,10 +44,17 @@ jobs:
 
       # Self-hosted macOS runner runs as a non-admin user; setup-python's
       # default hosted-toolcache path (/Users/runner/hostedtoolcache) is not
-      # writable. Point RUNNER_TOOL_CACHE at a writable dir instead —
-      # setup-python@v5 honours it (cache-root is not a valid input).
+      # writable. RUNNER_TOOL_CACHE alone is not honoured by setup-python@v5's
+      # install script, so pre-create the cache dir and export both the env
+      # var and ACTIONS_CACHE_DIRECTORY (the runner-level override the
+      # setup-* actions check).
       - name: Set writable tool cache
-        run: echo "RUNNER_TOOL_CACHE=$RUNNER_TEMP/tool-cache" >> "$GITHUB_ENV"
+        run: |
+          mkdir -p "$RUNNER_TEMP/tool-cache"
+          {
+            echo "RUNNER_TOOL_CACHE=$RUNNER_TEMP/tool-cache"
+            echo "ACTIONS_CACHE_DIRECTORY=$RUNNER_TEMP/tool-cache"
+          } >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
         with:
