@@ -148,7 +148,7 @@ See [`InitialIdea.md`](InitialIdea.md) for the original design notes and rationa
 
 ## Contributing
 
-Bug reports, feature ideas and pull requests are welcome — please open an issue first for anything non-trivial.
+Bug reports, feature ideas and pull requests are welcome — please open an issue first for anything non-trivial. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the development loop and pull-request checklist, and [`SECURITY.md`](SECURITY.md) for the private vulnerability-reporting path.
 
 ## License
 
