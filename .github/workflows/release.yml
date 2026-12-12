@@ -29,7 +29,7 @@ jobs:
   version-check:
     name: Verify version bump
     needs: ci
-    runs-on: windows-latest
+    runs-on: [self-hosted, macOS, ARM64]
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -58,12 +58,13 @@ jobs:
 
       - name: Emit solution version
         id: version
-        run: node -e "console.log('version=' + require('./config/package-solution.json').solution.version)" >> $env:GITHUB_OUTPUT
+        shell: bash
+        run: node -e "console.log('version=' + require('./config/package-solution.json').solution.version)" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build ship .sppkg
     needs: version-check
-    runs-on: windows-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v7
 
@@ -86,7 +87,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [version-check, build]
-    runs-on: windows-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v7
         with:

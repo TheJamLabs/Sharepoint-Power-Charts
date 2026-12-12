@@ -31,6 +31,10 @@ in `config/package-solution.json` follows the SPFx packaging convention.
 
 - README test and CI/CD sections refreshed to describe the full covered
   surface and the new pipelines.
+- All GitHub Actions jobs moved to a self-hosted macOS ARM64 runner
+  (`[self-hosted, macOS, ARM64]`), superseding the earlier windows-latest
+  decision for the release pipeline; the macOS ARM64 SPFx ship build is
+  unverified (risk recorded in `.agents/pipeline.md`).
 
 ## [0.1.2.0] - 2026-12-12
 
