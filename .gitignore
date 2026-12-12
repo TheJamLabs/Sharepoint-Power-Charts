@@ -17,4 +17,12 @@ concat
 
 # Agent pipeline / local tooling artifacts — never publish
 .qwen/
-.agents/
+# ...except the Continuous Assurance Record, which must publish (review R3):
+# the daily assurance pipeline commits CAR records here and humans/the
+# assurance stage read them from the repo. Git cannot re-include files inside
+# an excluded directory, so .agents/ excludes its contents, not the directory.
+.agents/*
+!.agents/car/
+!.agents/car/**
+# Python bytecode from the CAR scanners
+__pycache__/
