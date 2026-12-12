@@ -67,7 +67,7 @@ npx gulp package-solution --ship   # emits solution/sharepoint-power-charts.sppk
 
 Upload the `.sppkg` to the tenant app catalog and add the web part to any site. No tenant-wide permissions are requested — the web part reads exactly what the signed-in user can already see.
 
-> **CI/CD** — every push and pull request runs the [CI test+lint gate](.github/workflows/ci.yml) (jest suite + ESLint on Node 18.x). Every push to `main` then runs the [release pipeline](.github/workflows/release.yml): it blocks unless `config/package-solution.json` `solution.version` was bumped past the last release (with `package.json` matching), then builds the ship package and publishes the `.sppkg` as a GitHub Release. Bump the version in your commit to publish. A daily [CAR assurance pipeline](.github/workflows/assurance-daily.yml) runs a dependency vulnerability scan and publishes an auditable record under `.agents/car/`.
+> **CI/CD** — all workflows run on a **self-hosted macOS ARM64 runner** (labels `self-hosted`, `macOS`, `ARM64`); until it is registered and online, runs queue as *pending*. Every push and pull request runs the [CI test+lint gate](.github/workflows/ci.yml) (jest suite + ESLint on Node 18.x). Every push to `main` then runs the [release pipeline](.github/workflows/release.yml): it blocks unless `config/package-solution.json` `solution.version` was bumped past the last release (with `package.json` matching), then builds the ship package and publishes the `.sppkg` as a GitHub Release. Bump the version in your commit to publish. A daily [CAR assurance pipeline](.github/workflows/assurance-daily.yml) runs a dependency vulnerability scan and publishes an auditable record under `.agents/car/`.
 
 ### Tests
 

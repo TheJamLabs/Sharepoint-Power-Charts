@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   assurance:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -57,10 +57,13 @@ jobs:
             | sh -s -- -b /usr/local/bin v0.61.1
 
       - name: Install gitleaks
+        # macOS ARM64 binary; install into the runner tool dir (no sudo).
         run: |
+          mkdir -p "$RUNNER_TEMP/tools"
           curl -sSfL -o /tmp/gitleaks.tgz \
-            https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
-          tar -xzf /tmp/gitleaks.tgz -C /usr/local/bin gitleaks
+            https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_darwin_arm64.tar.gz
+          tar -xzf /tmp/gitleaks.tgz -C "$RUNNER_TEMP/tools" gitleaks
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
 
       - name: Scan and write CAR
         run: |

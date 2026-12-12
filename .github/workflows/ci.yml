@@ -22,7 +22,7 @@ env:
 jobs:
   test:
     name: Test + lint
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v7
 
@@ -41,7 +41,7 @@ jobs:
 
   release-gate:
     name: Release gate
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     needs: test
     if: always()
     steps:
