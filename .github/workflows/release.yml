@@ -20,8 +20,15 @@ env:
   NODE_VERSION: '18.20.8'
 
 jobs:
+  ci:
+    name: CI test+lint gate
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   version-check:
     name: Verify version bump
+    needs: ci
     runs-on: windows-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
