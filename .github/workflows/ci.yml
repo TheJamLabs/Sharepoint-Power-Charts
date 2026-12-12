@@ -8,6 +8,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Reusable-workflow entry point: release.yml calls this workflow as a gate.
+  workflow_call:
 
 permissions:
   contents: read
