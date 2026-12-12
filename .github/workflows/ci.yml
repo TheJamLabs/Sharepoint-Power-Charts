@@ -1,0 +1,54 @@
+name: CI
+
+# Runs the jest suite and eslint on every push and pull request so a broken
+# build can never reach a GitHub Release: release.yml's build job needs this
+# workflow's result via the release-gate job. The SPFx rig only supports
+# Node 18.x (package.json engines), so Node is pinned here too.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '18.20.8'
+
+jobs:
+  test:
+    name: Test + lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Jest suite
+        run: npx gulp test-only
+
+      - name: ESLint (src)
+        run: npx eslint --ext .ts,.tsx src
+
+  release-gate:
+    name: Release gate
+    runs-on: ubuntu-latest
+    needs: test
+    if: always()
+    steps:
+      - name: Fail if tests or lint failed
+        if: needs.test.result != 'success'
+        run: |
+          echo "CI test+lint job result: ${{ needs.test.result }}" >&2
+          exit 1
+      - name: Gate passed
+        run: echo "CI green — release pipeline may proceed."

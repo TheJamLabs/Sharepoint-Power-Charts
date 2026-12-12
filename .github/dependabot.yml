@@ -1,0 +1,33 @@
+# Dependabot config — small, grouped upgrade PRs (issue #16, review R4).
+#
+# Deliberate guards for the pinned SPFx 1.20 / jest 26 toolchain:
+# - all @microsoft/* updates are grouped into ONE PR (the rig is fragile
+#   and version-locked together),
+# - minor/patch updates are grouped so routine bumps do not spam,
+# - open PRs are capped at 3 to keep the queue small.
+#
+# There is deliberately no blocking `npm audit` CI step: the jest 26 /
+# SPFx 1.20 pins make it red on unfixable transitive advisories (risk
+# recorded in the standards-gap-closure PR, issue #17). Detection is
+# covered by the daily CAR pipeline (.github/workflows/assurance-daily.yml).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      microsoft-spfx:
+        patterns:
+          - "@microsoft/*"
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3

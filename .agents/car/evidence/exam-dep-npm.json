@@ -1,0 +1,340 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@microsoft/sp-component-base": {
+      "name": "@microsoft/sp-component-base",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-dynamic-data",
+        "@microsoft/sp-http",
+        "@microsoft/sp-module-interfaces",
+        "@microsoft/sp-page-context"
+      ],
+      "effects": [
+        "@microsoft/sp-webpart-base"
+      ],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-component-base"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    },
+    "@microsoft/sp-core-library": {
+      "name": "@microsoft/sp-core-library",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@microsoft/sp-module-interfaces"
+      ],
+      "effects": [
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-http",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-http-msgraph",
+        "@microsoft/sp-image-helper",
+        "@microsoft/sp-page-context",
+        "@microsoft/sp-property-pane"
+      ],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-core-library"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-property-pane",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    },
+    "@microsoft/sp-diagnostics": {
+      "name": "@microsoft/sp-diagnostics",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@microsoft/sp-core-library"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-diagnostics"
+      ],
+      "fixAvailable": true
+    },
+    "@microsoft/sp-dynamic-data": {
+      "name": "@microsoft/sp-dynamic-data",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-module-interfaces"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-dynamic-data"
+      ],
+      "fixAvailable": true
+    },
+    "@microsoft/sp-http": {
+      "name": "@microsoft/sp-http",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-http-msgraph"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-http"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-http",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    },
+    "@microsoft/sp-http-base": {
+      "name": "@microsoft/sp-http-base",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-page-context"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-http-base"
+      ],
+      "fixAvailable": true
+    },
+    "@microsoft/sp-http-msgraph": {
+      "name": "@microsoft/sp-http-msgraph",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-loader"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-http-msgraph"
+      ],
+      "fixAvailable": true
+    },
+    "@microsoft/sp-image-helper": {
+      "name": "@microsoft/sp-image-helper",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-loader",
+        "@microsoft/sp-page-context"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-image-helper"
+      ],
+      "fixAvailable": true
+    },
+    "@microsoft/sp-loader": {
+      "name": "@microsoft/sp-loader",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-dynamic-data",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-module-interfaces",
+        "@microsoft/sp-page-context"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-loader"
+      ],
+      "fixAvailable": true
+    },
+    "@microsoft/sp-module-interfaces": {
+      "name": "@microsoft/sp-module-interfaces",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@rushstack/node-core-library"
+      ],
+      "effects": [
+        "@microsoft/sp-component-base",
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-dynamic-data",
+        "@microsoft/sp-loader",
+        "@microsoft/sp-webpart-base"
+      ],
+      "range": "1.20.2 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-module-interfaces"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    },
+    "@microsoft/sp-page-context": {
+      "name": "@microsoft/sp-page-context",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-dynamic-data"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-page-context"
+      ],
+      "fixAvailable": true
+    },
+    "@microsoft/sp-property-pane": {
+      "name": "@microsoft/sp-property-pane",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@microsoft/sp-component-base",
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-dynamic-data",
+        "@microsoft/sp-image-helper",
+        "@microsoft/sp-page-context"
+      ],
+      "effects": [],
+      "range": "1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-property-pane"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-property-pane",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    },
+    "@microsoft/sp-webpart-base": {
+      "name": "@microsoft/sp-webpart-base",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@microsoft/sp-component-base",
+        "@microsoft/sp-core-library",
+        "@microsoft/sp-diagnostics",
+        "@microsoft/sp-http",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-loader",
+        "@microsoft/sp-module-interfaces",
+        "@microsoft/sp-page-context",
+        "@microsoft/sp-property-pane"
+      ],
+      "effects": [],
+      "range": "1.1.0 || 1.20.0-beta.0 - 1.22.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-webpart-base"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    },
+    "@rushstack/node-core-library": {
+      "name": "@rushstack/node-core-library",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "ajv"
+      ],
+      "effects": [
+        "@microsoft/sp-module-interfaces"
+      ],
+      "range": "5.0.0 - 5.20.2",
+      "nodes": [
+        "node_modules/@microsoft/sp-module-interfaces/node_modules/@rushstack/node-core-library"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    },
+    "ajv": {
+      "name": "ajv",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1113715,
+          "name": "ajv",
+          "dependency": "ajv",
+          "title": "ajv has ReDoS when using `$data` option",
+          "url": "https://github.com/advisories/GHSA-2g4f-4pwh-qvx6",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400",
+            "CWE-1333"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=7.0.0-alpha.0 <8.18.0"
+        }
+      ],
+      "effects": [
+        "@rushstack/node-core-library"
+      ],
+      "range": "7.0.0-alpha.0 - 8.17.1",
+      "nodes": [
+        "node_modules/@microsoft/sp-module-interfaces/node_modules/ajv"
+      ],
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 15,
+      "high": 0,
+      "critical": 0,
+      "total": 15
+    },
+    "dependencies": {
+      "prod": 204,
+      "dev": 2199,
+      "optional": 16,
+      "peer": 2,
+      "peerOptional": 0,
+      "total": 2405
+    }
+  }
+}
