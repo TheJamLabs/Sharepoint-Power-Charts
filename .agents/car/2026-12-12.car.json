@@ -3,12 +3,12 @@
   "record_id": "Sharepoint-Power-Charts@2026-12-12",
   "system": {
     "name": "Sharepoint-Power-Charts",
-    "version": "standards-gap-closure",
+    "version": "main",
     "repository": {
-      "url": "https://github.com/TheJamLabs/Sharepoint-Power-Charts.git",
+      "url": "https://github.com/TheJamLabs/Sharepoint-Power-Charts",
       "type": "github"
     },
-    "commit": "1138bc3096f16d27b3332fbbdb535d7c1080842a",
+    "commit": "90b206d283b0b3580d1a0a53fc9bba93a7a0290f",
     "deployment": {
       "environment": "unknown",
       "target": "ci-runner"
@@ -21,7 +21,7 @@
     },
     "coverage": {
       "declared_dependencies": 0,
-      "scanned_dependencies": 1,
+      "scanned_dependencies": 2,
       "unscanned_manifests": [],
       "container_images": 0,
       "has_dockerfile": false
@@ -33,13 +33,13 @@
       "category": "dependency_scan",
       "title": "Python dependency audit",
       "tool": "pip-audit",
-      "tool_version": "",
-      "execution_status": "not_performed",
-      "status_detail": "pip-audit not on PATH",
-      "started_at": "2026-12-12T05:56:34+00:00",
-      "completed_at": "2026-12-12T05:56:34+00:00",
+      "tool_version": "pip-audit 2.9.0",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-12T20:41:35+00:00",
+      "completed_at": "2026-12-12T20:41:35+00:00",
       "result": {
-        "summary": "pip-audit not on PATH",
+        "summary": "pip-audit: 0 vulnerable packages",
         "counts": {
           "critical": 0,
           "high": 0,
@@ -57,11 +57,11 @@
       "category": "dependency_scan",
       "title": "npm dependency audit",
       "tool": "npm audit",
-      "tool_version": "10.8.2",
+      "tool_version": "11.20.0",
       "execution_status": "completed",
       "status_detail": "",
-      "started_at": "2026-12-12T05:56:34+00:00",
-      "completed_at": "2026-12-12T05:56:34+00:00",
+      "started_at": "2026-12-12T20:41:35+00:00",
+      "completed_at": "2026-12-12T20:41:35+00:00",
       "result": {
         "summary": "npm audit: 1 vulnerable packages",
         "counts": {
@@ -77,7 +77,7 @@
       "evidence": [
         {
           "uri": ".agents/car/evidence/exam-dep-npm.json",
-          "sha256": "ef70cdcd1f85968cadbe630375a496cd8098e1cf254b5b9d53dd495d402030ce",
+          "sha256": "6433f01ab0290c81c34e75677993e60e82bcca8bb41a7f51a81a97912c5933a0",
           "description": "raw tool output"
         }
       ]
@@ -87,13 +87,13 @@
       "category": "container_image_scan",
       "title": "Container image scan",
       "tool": "trivy",
-      "tool_version": "",
-      "execution_status": "not_performed",
-      "status_detail": "trivy not on PATH",
-      "started_at": "2026-12-12T05:56:34+00:00",
-      "completed_at": "2026-12-12T05:56:34+00:00",
+      "tool_version": "Version: 0.77.0",
+      "execution_status": "not_applicable",
+      "status_detail": "no container images declared in compose files",
+      "started_at": "2026-12-12T20:41:35+00:00",
+      "completed_at": "2026-12-12T20:41:35+00:00",
       "result": {
-        "summary": "trivy not on PATH",
+        "summary": "no container images declared in compose files",
         "counts": {
           "critical": 0,
           "high": 0,
@@ -111,13 +111,13 @@
       "category": "secret_scan",
       "title": "Secret scan",
       "tool": "gitleaks",
-      "tool_version": "",
-      "execution_status": "not_performed",
-      "status_detail": "gitleaks not on PATH",
-      "started_at": "2026-12-12T05:56:34+00:00",
-      "completed_at": "2026-12-12T05:56:34+00:00",
+      "tool_version": "gitleaks version 8.24.3",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-12T20:41:35+00:00",
+      "completed_at": "2026-12-12T20:41:35+00:00",
       "result": {
-        "summary": "gitleaks not on PATH",
+        "summary": "gitleaks: 0 leaks",
         "counts": {
           "critical": 0,
           "high": 0,
@@ -128,7 +128,12 @@
         }
       },
       "exclusions": [],
-      "evidence": []
+      "evidence": [
+        {
+          "uri": ".agents/car/evidence/exam-secret-gitleaks.json",
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ]
     },
     {
       "exam_id": "exam-secret-builtin",
@@ -138,10 +143,10 @@
       "tool_version": "1.0",
       "execution_status": "completed",
       "status_detail": "",
-      "started_at": "2026-12-12T05:56:34+00:00",
-      "completed_at": "2026-12-12T05:56:34+00:00",
+      "started_at": "2026-12-12T20:41:35+00:00",
+      "completed_at": "2026-12-12T20:41:35+00:00",
       "result": {
-        "summary": "built-in regex sweep over 57 tracked files",
+        "summary": "built-in regex sweep over 71 tracked files",
         "counts": {
           "critical": 0,
           "high": 0,
@@ -167,8 +172,8 @@
       "tool_version": "1.0",
       "execution_status": "completed",
       "status_detail": "",
-      "started_at": "2026-12-12T05:56:34+00:00",
-      "completed_at": "2026-12-12T05:56:34+00:00",
+      "started_at": "2026-12-12T20:41:35+00:00",
+      "completed_at": "2026-12-12T20:41:35+00:00",
       "result": {
         "summary": "git-tracked hygiene sweep",
         "counts": {
@@ -191,8 +196,8 @@
       "tool_version": "1.0",
       "execution_status": "completed",
       "status_detail": "",
-      "started_at": "2026-12-12T05:56:34+00:00",
-      "completed_at": "2026-12-12T05:56:34+00:00",
+      "started_at": "2026-12-12T20:41:35+00:00",
+      "completed_at": "2026-12-12T20:41:35+00:00",
       "result": {
         "summary": "3 GitHub workflow(s)",
         "counts": {
@@ -225,21 +230,21 @@
       "evidence": [
         {
           "uri": ".agents/car/evidence/exam-dep-npm.json",
-          "sha256": "ef70cdcd1f85968cadbe630375a496cd8098e1cf254b5b9d53dd495d402030ce",
+          "sha256": "6433f01ab0290c81c34e75677993e60e82bcca8bb41a7f51a81a97912c5933a0",
           "description": "raw tool output"
         }
       ],
-      "discovered_at": "2026-12-12T05:56:34+00:00",
+      "discovered_at": "2026-12-12T20:41:35+00:00",
       "status": "open"
     }
   ],
   "remediation": [],
   "integrity": {
     "provenance": {
-      "created_at": "2026-12-12T05:56:34+00:00",
+      "created_at": "2026-12-12T20:41:35+00:00",
       "generator": "car-scan.py",
       "generator_version": "0.1",
-      "source": "local:Sharepoint-Power-Charts"
+      "source": "https://github.comTheJamLabs/Sharepoint-Power-Charts"
     },
     "signatures": []
   },
@@ -260,33 +265,13 @@
       "status": "complete"
     },
     "currency": {
-      "as_of": "2026-12-12T05:56:34+00:00",
+      "as_of": "2026-12-12T20:41:35+00:00",
       "freshness_window": "24h",
       "stale_categories": [
-        "dependency_scan",
-        "container_image_scan",
-        "secret_scan"
+        "container_image_scan"
       ]
     },
-    "gaps": [
-      {
-        "category": "dependency_scan",
-        "reason": "pip-audit not on PATH"
-      },
-      {
-        "category": "container_image_scan",
-        "reason": "trivy not on PATH"
-      },
-      {
-        "category": "secret_scan",
-        "reason": "gitleaks not on PATH"
-      }
-    ],
-    "material_changes": [
-      {
-        "type": "coverage_change",
-        "description": "first record for this repository"
-      }
-    ]
+    "gaps": [],
+    "material_changes": []
   }
 }

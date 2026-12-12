@@ -14,6 +14,7 @@
         "@microsoft/sp-page-context"
       ],
       "effects": [
+        "@microsoft/sp-property-pane",
         "@microsoft/sp-webpart-base"
       ],
       "range": "1.20.0-beta.0 - 1.22.2",
@@ -34,20 +35,24 @@
         "@microsoft/sp-module-interfaces"
       ],
       "effects": [
+        "@microsoft/sp-component-base",
         "@microsoft/sp-diagnostics",
+        "@microsoft/sp-dynamic-data",
         "@microsoft/sp-http",
         "@microsoft/sp-http-base",
         "@microsoft/sp-http-msgraph",
         "@microsoft/sp-image-helper",
+        "@microsoft/sp-loader",
         "@microsoft/sp-page-context",
-        "@microsoft/sp-property-pane"
+        "@microsoft/sp-property-pane",
+        "@microsoft/sp-webpart-base"
       ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-core-library"
       ],
       "fixAvailable": {
-        "name": "@microsoft/sp-property-pane",
+        "name": "@microsoft/sp-webpart-base",
         "version": "1.24.2",
         "isSemVerMajor": false
       }
@@ -59,12 +64,27 @@
       "via": [
         "@microsoft/sp-core-library"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-component-base",
+        "@microsoft/sp-dynamic-data",
+        "@microsoft/sp-http",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-http-msgraph",
+        "@microsoft/sp-image-helper",
+        "@microsoft/sp-loader",
+        "@microsoft/sp-page-context",
+        "@microsoft/sp-property-pane",
+        "@microsoft/sp-webpart-base"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-diagnostics"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
     },
     "@microsoft/sp-dynamic-data": {
       "name": "@microsoft/sp-dynamic-data",
@@ -75,12 +95,21 @@
         "@microsoft/sp-diagnostics",
         "@microsoft/sp-module-interfaces"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-component-base",
+        "@microsoft/sp-loader",
+        "@microsoft/sp-page-context",
+        "@microsoft/sp-property-pane"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-dynamic-data"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
     },
     "@microsoft/sp-http": {
       "name": "@microsoft/sp-http",
@@ -92,13 +121,16 @@
         "@microsoft/sp-http-base",
         "@microsoft/sp-http-msgraph"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-component-base",
+        "@microsoft/sp-webpart-base"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-http"
       ],
       "fixAvailable": {
-        "name": "@microsoft/sp-http",
+        "name": "@microsoft/sp-webpart-base",
         "version": "1.24.2",
         "isSemVerMajor": false
       }
@@ -112,12 +144,22 @@
         "@microsoft/sp-diagnostics",
         "@microsoft/sp-page-context"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-http",
+        "@microsoft/sp-http-msgraph",
+        "@microsoft/sp-image-helper",
+        "@microsoft/sp-loader",
+        "@microsoft/sp-webpart-base"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-http-base"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
     },
     "@microsoft/sp-http-msgraph": {
       "name": "@microsoft/sp-http-msgraph",
@@ -129,12 +171,18 @@
         "@microsoft/sp-http-base",
         "@microsoft/sp-loader"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-http"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-http-msgraph"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
     },
     "@microsoft/sp-image-helper": {
       "name": "@microsoft/sp-image-helper",
@@ -147,12 +195,18 @@
         "@microsoft/sp-loader",
         "@microsoft/sp-page-context"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-property-pane"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-image-helper"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
     },
     "@microsoft/sp-loader": {
       "name": "@microsoft/sp-loader",
@@ -166,12 +220,20 @@
         "@microsoft/sp-module-interfaces",
         "@microsoft/sp-page-context"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-http-msgraph",
+        "@microsoft/sp-image-helper",
+        "@microsoft/sp-webpart-base"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-loader"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
     },
     "@microsoft/sp-module-interfaces": {
       "name": "@microsoft/sp-module-interfaces",
@@ -206,12 +268,23 @@
         "@microsoft/sp-diagnostics",
         "@microsoft/sp-dynamic-data"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-component-base",
+        "@microsoft/sp-http-base",
+        "@microsoft/sp-image-helper",
+        "@microsoft/sp-loader",
+        "@microsoft/sp-property-pane",
+        "@microsoft/sp-webpart-base"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-page-context"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@microsoft/sp-webpart-base",
+        "version": "1.24.2",
+        "isSemVerMajor": false
+      }
     },
     "@microsoft/sp-property-pane": {
       "name": "@microsoft/sp-property-pane",
@@ -225,13 +298,15 @@
         "@microsoft/sp-image-helper",
         "@microsoft/sp-page-context"
       ],
-      "effects": [],
+      "effects": [
+        "@microsoft/sp-webpart-base"
+      ],
       "range": "1.20.0-beta.0 - 1.22.2",
       "nodes": [
         "node_modules/@microsoft/sp-property-pane"
       ],
       "fixAvailable": {
-        "name": "@microsoft/sp-property-pane",
+        "name": "@microsoft/sp-webpart-base",
         "version": "1.24.2",
         "isSemVerMajor": false
       }
