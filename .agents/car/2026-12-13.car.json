@@ -1,0 +1,277 @@
+{
+  "schema_version": "0.1",
+  "record_id": "Sharepoint-Power-Charts@2026-12-13",
+  "system": {
+    "name": "Sharepoint-Power-Charts",
+    "version": "main",
+    "repository": {
+      "url": "https://github.com/TheJamLabs/Sharepoint-Power-Charts",
+      "type": "github"
+    },
+    "commit": "57f567d64c6f1559fba5ddb271dad62d93d30e6d",
+    "deployment": {
+      "environment": "unknown",
+      "target": "ci-runner"
+    }
+  },
+  "composition": {
+    "sbom": {
+      "format": "none",
+      "refs": []
+    },
+    "coverage": {
+      "declared_dependencies": 0,
+      "scanned_dependencies": 2,
+      "unscanned_manifests": [],
+      "container_images": 0,
+      "has_dockerfile": false
+    }
+  },
+  "assessments": [
+    {
+      "exam_id": "exam-dep-pip",
+      "category": "dependency_scan",
+      "title": "Python dependency audit",
+      "tool": "pip-audit",
+      "tool_version": "pip-audit 2.9.0",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-13T04:33:39+00:00",
+      "completed_at": "2026-12-13T04:33:39+00:00",
+      "result": {
+        "summary": "pip-audit: 0 vulnerable packages",
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0,
+          "total": 0
+        }
+      },
+      "exclusions": [],
+      "evidence": []
+    },
+    {
+      "exam_id": "exam-dep-npm",
+      "category": "dependency_scan",
+      "title": "npm dependency audit",
+      "tool": "npm audit",
+      "tool_version": "11.20.0",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-13T04:33:39+00:00",
+      "completed_at": "2026-12-13T04:33:39+00:00",
+      "result": {
+        "summary": "npm audit: 1 vulnerable packages",
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 1,
+          "total": 1
+        }
+      },
+      "exclusions": [],
+      "evidence": [
+        {
+          "uri": ".agents/car/evidence/exam-dep-npm.json",
+          "sha256": "6433f01ab0290c81c34e75677993e60e82bcca8bb41a7f51a81a97912c5933a0",
+          "description": "raw tool output"
+        }
+      ]
+    },
+    {
+      "exam_id": "exam-img",
+      "category": "container_image_scan",
+      "title": "Container image scan",
+      "tool": "trivy",
+      "tool_version": "Version: 0.77.0",
+      "execution_status": "not_applicable",
+      "status_detail": "no container images declared in compose files",
+      "started_at": "2026-12-13T04:33:39+00:00",
+      "completed_at": "2026-12-13T04:33:39+00:00",
+      "result": {
+        "summary": "no container images declared in compose files",
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0,
+          "total": 0
+        }
+      },
+      "exclusions": [],
+      "evidence": []
+    },
+    {
+      "exam_id": "exam-secret-gitleaks",
+      "category": "secret_scan",
+      "title": "Secret scan",
+      "tool": "gitleaks",
+      "tool_version": "gitleaks version 8.24.3",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-13T04:33:39+00:00",
+      "completed_at": "2026-12-13T04:33:39+00:00",
+      "result": {
+        "summary": "gitleaks: 0 leaks",
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0,
+          "total": 0
+        }
+      },
+      "exclusions": [],
+      "evidence": [
+        {
+          "uri": ".agents/car/evidence/exam-secret-gitleaks.json",
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ]
+    },
+    {
+      "exam_id": "exam-secret-builtin",
+      "category": "secret_scan",
+      "title": "Built-in secret regex sweep",
+      "tool": "builtin-regex",
+      "tool_version": "1.0",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-13T04:33:39+00:00",
+      "completed_at": "2026-12-13T04:33:39+00:00",
+      "result": {
+        "summary": "built-in regex sweep over 72 tracked files",
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0,
+          "total": 0
+        }
+      },
+      "exclusions": [
+        {
+          "target": "binary/lockfiles",
+          "reason": "binary or lockfile suffixes skipped"
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "exam_id": "exam-hygiene",
+      "category": "repository_hygiene",
+      "title": "Repository hygiene",
+      "tool": "builtin-git",
+      "tool_version": "1.0",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-13T04:33:39+00:00",
+      "completed_at": "2026-12-13T04:33:39+00:00",
+      "result": {
+        "summary": "git-tracked hygiene sweep",
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0,
+          "total": 0
+        }
+      },
+      "exclusions": [],
+      "evidence": []
+    },
+    {
+      "exam_id": "exam-ci",
+      "category": "ci_configuration",
+      "title": "CI configuration review",
+      "tool": "builtin-structure",
+      "tool_version": "1.0",
+      "execution_status": "completed",
+      "status_detail": "",
+      "started_at": "2026-12-13T04:33:39+00:00",
+      "completed_at": "2026-12-13T04:33:39+00:00",
+      "result": {
+        "summary": "3 GitHub workflow(s)",
+        "counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "unknown": 0,
+          "total": 0
+        }
+      },
+      "exclusions": [],
+      "evidence": []
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "NPM-ajv",
+      "assessment_ref": "exam-dep-npm",
+      "vulnerability": {
+        "id": "GHSA-2g4f-4pwh-qvx6",
+        "title": "ajv has ReDoS when using `$data` option"
+      },
+      "severity": "unknown",
+      "affected_component": {
+        "type": "npm",
+        "name": "ajv",
+        "version": "7.0.0-alpha.0 - 8.17.1"
+      },
+      "evidence": [
+        {
+          "uri": ".agents/car/evidence/exam-dep-npm.json",
+          "sha256": "6433f01ab0290c81c34e75677993e60e82bcca8bb41a7f51a81a97912c5933a0",
+          "description": "raw tool output"
+        }
+      ],
+      "discovered_at": "2026-12-13T04:33:39+00:00",
+      "status": "open"
+    }
+  ],
+  "remediation": [],
+  "integrity": {
+    "provenance": {
+      "created_at": "2026-12-13T04:33:39+00:00",
+      "generator": "car-scan.py",
+      "generator_version": "0.1",
+      "source": "https://github.comTheJamLabs/Sharepoint-Power-Charts"
+    },
+    "signatures": []
+  },
+  "assurance": {
+    "statement": "Daily CAR for Sharepoint-Power-Charts@2026-12-13: evidence covers 4/3 mandatory categories; 1 finding(s) recorded, 0 critical/high. This record does not assert the software is secure.",
+    "completeness": {
+      "required_categories": [
+        "secret_scan",
+        "repository_hygiene",
+        "ci_configuration"
+      ],
+      "covered_categories": [
+        "ci_configuration",
+        "dependency_scan",
+        "repository_hygiene",
+        "secret_scan"
+      ],
+      "status": "complete"
+    },
+    "currency": {
+      "as_of": "2026-12-13T04:33:39+00:00",
+      "freshness_window": "24h",
+      "stale_categories": [
+        "container_image_scan"
+      ]
+    },
+    "gaps": [],
+    "material_changes": []
+  }
+}
