@@ -28,8 +28,8 @@ in `config/package-solution.json` follows the SPFx packaging convention.
     the block footer); blank coordinate cells never coerce to 0.
   - New pure-logic modules `data/heatColor.ts` (gradient model, interpolation,
     domain normalisation) and `data/heatGeo.ts` (coordinate parsing, point and
-    region shaping) with 29 unit tests (`tests/heatColor.test.ts`,
-    `tests/heatGeo.test.ts`); suite grows from 113 to 142 tests.
+    region shaping) with 40 unit tests (`tests/heatColor.test.ts`,
+    `tests/heatGeo.test.ts`, `tests/instanceConfig.test.ts`); suite grows from 113 to 153 tests.
   - Runtime dependencies: `leaflet@1.9.4`, `leaflet.heat@1.0.1` (bundled by
     webpack into the web part bundle; no network/API keys required).
 
