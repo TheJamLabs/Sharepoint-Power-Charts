@@ -77,7 +77,7 @@ const INSTANCE_SCHEMA: object = {
         id: { type: 'string' },
         sourceId: { type: 'string' },
         title: { type: 'string' },
-        type: { enum: ['kpi', 'chart', 'table', 'measure-info'] },
+        type: { enum: ['kpi', 'chart', 'table', 'measure-info', 'heat-map'] },
         layout: { type: 'object', properties: { cols: { type: 'integer' } } },
         measure: { type: 'object', properties: { column: { type: 'string' }, agg: { type: 'string' } } },
         fields: { type: 'array', items: { type: 'string' } },
@@ -92,7 +92,31 @@ const INSTANCE_SCHEMA: object = {
         },
         compareColumn: { type: 'string' },
         compareBucket: { enum: ['day', 'week', 'month', 'quarter', 'year', 'none'] },
-        color: { type: 'string' },
+        color: {
+          anyOf: [
+            { type: 'string' },
+            {
+              type: 'object',
+              properties: {
+                preset: { enum: ['viridis', 'inferno', 'turbo', 'blueRed', 'traffic', 'coolWarm'] },
+                stops: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      t: { type: 'number' },
+                      color: { type: 'string' }
+                    },
+                    required: ['t', 'color']
+                  }
+                },
+                min: { type: 'number' },
+                max: { type: 'number' },
+                logScale: { type: 'boolean' }
+              }
+            }
+          ]
+        },
         chart: { enum: ['bar', 'line', 'donut', 'pie', 'polarArea', 'radar'] },
         valueColumn: { type: 'string' },
         agg: { type: 'string' },
@@ -139,6 +163,19 @@ const INSTANCE_SCHEMA: object = {
         subtotalColumn: { type: 'string' },
         subtotalAgg: { type: 'string' },
         limitRows: { type: 'integer' },
+        latColumn: { type: 'string' },
+        lonColumn: { type: 'string' },
+        labelColumn: { type: 'string' },
+        groupByColumn: { type: 'string' },
+        radius: { type: 'number', minimum: 1 },
+        blur: { type: 'number', minimum: 0 },
+        minOpacity: { type: 'number', minimum: 0, maximum: 1 },
+        maxIntensity: { type: 'number', exclusiveMinimum: 0 },
+        basemap: { enum: ['light', 'dark', 'osm', 'custom'] },
+        tileUrlTemplate: { type: 'string' },
+        attribution: { type: 'string' },
+        showLegend: { type: 'boolean' },
+        showPoints: { type: 'boolean' },
         filter: { type: 'array', items: { type: 'object' } }
       },
       required: ['id', 'sourceId', 'type']
@@ -260,6 +297,21 @@ export function emptyBlock(type: BlockConfig['type'], sourceId: string): BlockCo
       ...base,
       type: 'measure-info',
       title: 'Measure info'
+    };
+  }
+  if (type === 'heat-map') {
+    return {
+      ...base,
+      type: 'heat-map',
+      title: 'Heat map',
+      latColumn: 'Latitude',
+      lonColumn: 'Longitude',
+      measure: { column: 'Value', agg: 'sum' },
+      color: { preset: 'blueRed' },
+      basemap: 'light',
+      height: 420,
+      showLegend: true,
+      showPoints: true
     };
   }
   return {

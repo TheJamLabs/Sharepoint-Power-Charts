@@ -29,6 +29,14 @@ Configured entirely in the web part property pane, reports are composed from **b
     re-applied by receivers on the target page.
   - **SPC support** — statistical process control reference lines (centre / UCL / LCL) with an inline summary on bar and line time-series, plus a deterministic **plain-English interpretation** sentence and per-series **target-assurance chips** (on / off / mixed vs target) — all config-driven and off until switched on.
   - **Tables** — raw or aggregated views with configurable columns and filters.
+  - **Geographic heat map** — Leaflet-based heat map over your list data:
+    latitude/longitude columns (or region grouping with centroids), weighted
+    intensity (sum/avg/count/…), configurable colour gradient (six curated
+    presets — viridis, inferno, turbo, blue-red, traffic-light, cool-warm —
+    or custom min/mid/max colours), fixed or data-driven colour domain with
+    optional log scaling, gradient legend, point markers with tooltips,
+    zoom/pan, and light/dark/OpenStreetMap/custom basemaps. No API keys
+    required; the heat rendering ships with the bundle.
 - **Filter hub** — a web part instance can act as a *hub* hosting linked dropdowns; viewer instances on the same page attach to it and update live when the hub's filters change.
 - **Time intelligence** — day / week / month / quarter / year bucketing, rolling time windows anchored to a linked filter, and a *period columns* picker for side-by-side period comparisons.
 - **Aggregation engine** — in-browser group → bucket → count / sum / avg over REST-fetched rows, with `$filter` pushed to the server.

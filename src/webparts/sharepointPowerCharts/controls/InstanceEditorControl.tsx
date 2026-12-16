@@ -33,9 +33,13 @@ import {
   OrderDir,
   ReportSourceConfig,
   TableBlockConfig,
+  HeatMapBlockConfig,
+  GradientPresetId,
+  HeatMapBasemap,
   TimeBucket
 } from '../data/types';
 import { AGGREGATION_LABELS, FILTER_OPERATOR_LABELS, TIME_BUCKET_LABELS } from '../data/types';
+import { GRADIENT_PRESETS } from '../data/heatColor';
 import { MEASURE_INFO_FIELDS } from '../data/measureInfo';
 import { DEMO_CSV_HEADER } from '../data/demoData';
 import { cloneInstance, emptyBlock, parseInstanceConfig, serializeInstanceConfig } from '../config/instanceConfig';
@@ -435,7 +439,8 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
           { key: 'kpi', text: 'KPI card' },
           { key: 'chart', text: 'Chart' },
           { key: 'measure-info', text: 'Measure info (register)' },
-          { key: 'table', text: 'Table' }
+          { key: 'table', text: 'Table' },
+          { key: 'heat-map', text: 'Geographic heat map' }
         ]}
         selectedKey={block.type}
         onChange={(_e, opt) => opt && this.setBlockType(opt.key as BlockType)}
@@ -474,6 +479,12 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
       (block.columns || []).forEach(note);
       note(block.groupBy);
       note(block.subtotalColumn);
+    } else if (block.type === 'heat-map') {
+      note(block.latColumn);
+      note(block.lonColumn);
+      note(block.labelColumn);
+      note(block.groupByColumn);
+      note(block.measure && block.measure.column);
     }
     (block.filter || []).forEach((clause) => note(clause.column));
     return Array.from(missing);
@@ -528,6 +539,9 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
         break;
       case 'table':
         body = this.renderTableEditor(block);
+        break;
+      case 'heat-map':
+        body = this.renderHeatMapEditor(block);
         break;
       default:
         break;
@@ -1095,6 +1109,199 @@ export default class InstanceEditorControl extends React.Component<InstanceEdito
           type="number"
           value={block.limitRows !== undefined ? String(block.limitRows) : ''}
           onChange={(_e, v) => this.editBlock({ limitRows: v ? Number(v) : undefined })}
+        />
+      </>
+    );
+  }
+
+  // ---------------------------------------------------------- heat map --
+  /**
+   * WS-HM geographic heat map editor: coordinate columns, weight measure,
+   * optional region grouping, colour gradient (preset or custom min/mid/max
+   * stops), intensity scaling, basemap and display options.
+   */
+  private renderHeatMapEditor(block: HeatMapBlockConfig): React.ReactNode {
+    const colDisabled = this.state.columnsLoading;
+    const color = block.color || {};
+    const presetId: GradientPresetId = color.preset || 'blueRed';
+    const customStops = color.stops && color.stops.length >= 2 ? color.stops : undefined;
+    const patchColor = (patch: Partial<HeatMapBlockConfig['color']>): void => {
+      this.editBlock({ color: { ...color, ...patch } });
+    };
+    return (
+      <>
+        <Dropdown
+          label="Latitude column"
+          disabled={colDisabled}
+          options={this.columnDropdownOptions(false, block.latColumn)}
+          selectedKey={block.latColumn}
+          onChange={(_e, opt) => opt && this.editBlock({ latColumn: String(opt.key) })}
+        />
+        <Dropdown
+          label="Longitude column"
+          disabled={colDisabled}
+          options={this.columnDropdownOptions(false, block.lonColumn)}
+          selectedKey={block.lonColumn}
+          onChange={(_e, opt) => opt && this.editBlock({ lonColumn: String(opt.key) })}
+        />
+        <Dropdown
+          label="Tooltip label column"
+          disabled={colDisabled}
+          options={this.columnDropdownOptions(true, block.labelColumn)}
+          selectedKey={block.labelColumn || ''}
+          onChange={(_e, opt) => opt && this.editBlock({ labelColumn: opt.key ? String(opt.key) : undefined })}
+        />
+        <Dropdown
+          label="Group by region (optional)"
+          disabled={colDisabled}
+          options={this.columnDropdownOptions(true, block.groupByColumn)}
+          selectedKey={block.groupByColumn || ''}
+          onChange={(_e, opt) => opt && this.editBlock({ groupByColumn: opt.key ? String(opt.key) : undefined })}
+        />
+        <Dropdown
+          label="Weight measure column"
+          disabled={colDisabled}
+          options={this.columnDropdownOptions(false, block.measure.column)}
+          selectedKey={block.measure.column}
+          onChange={(_e, opt) => opt && this.editBlock({ measure: { ...block.measure, column: String(opt.key) } })}
+        />
+        <Dropdown
+          label="Weight aggregation"
+          options={this.aggOptions()}
+          selectedKey={block.measure.agg}
+          onChange={(_e, opt) => opt && this.editBlock({ measure: { ...block.measure, agg: opt.key as AggregationType } })}
+        />
+        <Dropdown
+          label="Colour scheme"
+          options={GRADIENT_PRESETS.map((p) => ({ key: p.id, text: p.label, title: p.label }))}
+          selectedKey={presetId}
+          onChange={(_e, opt) => opt && patchColor({ preset: opt.key as GradientPresetId, stops: undefined })}
+        />
+        <Toggle
+          label="Custom colours (min / mid / max)"
+          checked={!!customStops}
+          onChange={(_e, checked) =>
+            patchColor({
+              stops: checked
+                ? [
+                    { t: 0, color: '#2c7bb6' },
+                    { t: 0.5, color: '#ffffbf' },
+                    { t: 1, color: '#d7191c' }
+                  ]
+                : undefined
+            })
+          }
+        />
+        {customStops ? (
+          <>
+            <TextField
+              label="Low colour"
+              value={customStops[0].color}
+              onChange={(_e, v) => {
+                const stops = customStops.map((s, i) => (i === 0 ? { ...s, color: v || s.color } : s));
+                patchColor({ stops });
+              }}
+            />
+            {customStops.length > 2 ? (
+              <TextField
+                label="Mid colour"
+                value={customStops[1].color}
+                onChange={(_e, v) => {
+                  const stops = customStops.map((s, i) => (i === 1 ? { ...s, color: v || s.color } : s));
+                  patchColor({ stops });
+                }}
+              />
+            ) : null}
+            <TextField
+              label="High colour"
+              value={customStops[customStops.length - 1].color}
+              onChange={(_e, v) => {
+                const last = customStops.length - 1;
+                const stops = customStops.map((s, i) => (i === last ? { ...s, color: v || s.color } : s));
+                patchColor({ stops });
+              }}
+            />
+            <div style={{ color: '#a19f9d', fontSize: 12, marginTop: 4 }}>
+              Hex colours (#rrggbb). Custom stops override the preset scheme.
+            </div>
+          </>
+        ) : null}
+        <TextField
+          label="Colour domain min (blank = data minimum)"
+          type="number"
+          value={color.min !== undefined ? String(color.min) : ''}
+          onChange={(_e, v) => patchColor({ min: v !== '' && isFinite(Number(v)) ? Number(v) : undefined })}
+        />
+        <TextField
+          label="Colour domain max (blank = data maximum)"
+          type="number"
+          value={color.max !== undefined ? String(color.max) : ''}
+          onChange={(_e, v) => patchColor({ max: v !== '' && isFinite(Number(v)) ? Number(v) : undefined })}
+        />
+        <Toggle
+          label="Logarithmic intensity scaling"
+          checked={!!color.logScale}
+          onChange={(_e, checked) => patchColor({ logScale: !!checked })}
+        />
+        <Dropdown
+          label="Basemap"
+          options={[
+            { key: 'light', text: 'Light (CARTO)', title: 'Light' },
+            { key: 'dark', text: 'Dark (CARTO)', title: 'Dark' },
+            { key: 'osm', text: 'OpenStreetMap', title: 'OpenStreetMap' },
+            { key: 'custom', text: 'Custom tile URL', title: 'Custom' }
+          ]}
+          selectedKey={block.basemap || 'light'}
+          onChange={(_e, opt) => opt && this.editBlock({ basemap: opt.key as HeatMapBasemap })}
+        />
+        {block.basemap === 'custom' ? (
+          <>
+            <TextField
+              label="Tile URL template"
+              value={block.tileUrlTemplate || ''}
+              placeholder="https://tiles.example.com/{z}/{x}/{y}.png"
+              onChange={(_e, v) => this.editBlock({ tileUrlTemplate: v || undefined })}
+            />
+            <TextField
+              label="Attribution"
+              value={block.attribution || ''}
+              onChange={(_e, v) => this.editBlock({ attribution: v || undefined })}
+            />
+          </>
+        ) : null}
+        <TextField
+          label="Heat radius (px)"
+          type="number"
+          value={block.radius !== undefined ? String(block.radius) : ''}
+          onChange={(_e, v) => this.editBlock({ radius: v && isFinite(Number(v)) ? Number(v) : undefined })}
+        />
+        <TextField
+          label="Heat blur (px)"
+          type="number"
+          value={block.blur !== undefined ? String(block.blur) : ''}
+          onChange={(_e, v) => this.editBlock({ blur: v !== '' && isFinite(Number(v)) ? Number(v) : undefined })}
+        />
+        <TextField
+          label="Maximum intensity (0-1+)"
+          type="number"
+          value={block.maxIntensity !== undefined ? String(block.maxIntensity) : ''}
+          onChange={(_e, v) => this.editBlock({ maxIntensity: v !== '' && isFinite(Number(v)) ? Number(v) : undefined })}
+        />
+        <TextField
+          label="Map height (px)"
+          type="number"
+          value={block.height !== undefined ? String(block.height) : ''}
+          onChange={(_e, v) => this.editBlock({ height: v && isFinite(Number(v)) ? Number(v) : undefined })}
+        />
+        <Toggle
+          label="Show gradient legend"
+          checked={block.showLegend !== false}
+          onChange={(_e, checked) => this.editBlock({ showLegend: !!checked })}
+        />
+        <Toggle
+          label="Show point markers and tooltips"
+          checked={block.showPoints !== false}
+          onChange={(_e, checked) => this.editBlock({ showPoints: !!checked })}
         />
       </>
     );
