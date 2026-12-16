@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 for the web part's report schema and behaviour; the four-part `solution.version`
 in `config/package-solution.json` follows the SPFx packaging convention.
 
+## [0.1.3.0] - 2026-12-16
+
+### Added
+
+- **Geographic heat map block** (new block type `heat-map`): renders a
+  SharePoint list's rows as a weighted heat map on an interactive Leaflet map.
+  - Configurable colour gradient: six curated presets (viridis, inferno, turbo,
+    blue-red, traffic-light, cool-warm) or custom min/mid/max hex colours, with
+    fixed or data-driven colour domain and optional logarithmic intensity
+    scaling (mirrors Power BI's Azure Maps heat visual and Esri-style
+    heat-map controls, without any paid/keyed dependency).
+  - Point mode (lat/lon columns, optional tooltip label column) and region
+    mode (group-by column; each region plotted at the centroid of its valid
+    members, weighted by the aggregated measure).
+  - leaflet.heat intensity layer (radius / blur / max-intensity configurable),
+    optional point markers sized and coloured by weight, gradient legend,
+    light/dark/OpenStreetMap/custom basemaps, zoom/pan, configurable height.
+  - Invalid or out-of-range coordinates are skipped and counted (surfaced in
+    the block footer); blank coordinate cells never coerce to 0.
+  - New pure-logic modules `data/heatColor.ts` (gradient model, interpolation,
+    domain normalisation) and `data/heatGeo.ts` (coordinate parsing, point and
+    region shaping) with 40 unit tests (`tests/heatColor.test.ts`,
+    `tests/heatGeo.test.ts`, `tests/instanceConfig.test.ts`); suite grows from 113 to 153 tests.
+  - Runtime dependencies: `leaflet@1.9.4`, `leaflet.heat@1.0.1` (bundled by
+    webpack into the web part bundle; no network/API keys required).
+
 ## [0.1.2.0] - 2026-12-12
 
 ### Added

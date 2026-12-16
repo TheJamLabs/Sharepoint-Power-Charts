@@ -376,11 +376,76 @@ export interface MeasureInfoBlockConfig extends BlockBaseConfig {
   fields?: string[];
 }
 
+// ---------------------------------------------------------------------------
+// Geographic heat map block
+// ---------------------------------------------------------------------------
+
+/** Colour gradient scheme for the heat map (data/heatColor presets). */
+export type GradientPresetId = 'viridis' | 'inferno' | 'turbo' | 'blueRed' | 'traffic' | 'coolWarm';
+
+/** A gradient stop: position t in [0,1] → hex colour. */
+export interface HeatColorStop {
+  t: number;
+  color: string;
+}
+
+/**
+ * Colour configuration. `stops` (the wizard's min/mid/max pickers) override
+ * `preset` when present; `min`/`max` pin the colour domain (default: the
+ * data's own min/max); `logScale` compresses heavy-tailed weights.
+ */
+export interface HeatMapColorConfig {
+  preset?: GradientPresetId;
+  stops?: HeatColorStop[];
+  min?: number;
+  max?: number;
+  logScale?: boolean;
+}
+
+/** Basemap choices — all key-free; `custom` uses an admin-supplied tile URL. */
+export type HeatMapBasemap = 'light' | 'dark' | 'osm' | 'custom';
+
+export interface HeatMapBlockConfig extends BlockBaseConfig {
+  type: 'heat-map';
+  /** Canonical column carrying latitude (numbers or numeric text). */
+  latColumn: string;
+  /** Canonical column carrying longitude. */
+  lonColumn: string;
+  /** Tooltip label column; defaults to "lat, lon". */
+  labelColumn?: string;
+  /** Optional region column: group rows, one point per group at the centroid. */
+  groupByColumn?: string;
+  /** Weight per point/group (reuses the measure model). */
+  measure: MeasureSpec;
+  color: HeatMapColorConfig;
+  /** Heat radius in pixels (default 25). */
+  radius?: number;
+  /** Heat blur (default 15). */
+  blur?: number;
+  /** Minimum opacity of the heat layer (default 0.05). */
+  minOpacity?: number;
+  /** leaflet.heat max intensity (default 1.0). */
+  maxIntensity?: number;
+  /** Basemap style (default 'light'). */
+  basemap?: HeatMapBasemap;
+  /** Tile URL template; required when basemap === 'custom'. */
+  tileUrlTemplate?: string;
+  /** Attribution override; defaults to the basemap provider's requirement. */
+  attribution?: string;
+  /** Card map height in pixels (default 420). */
+  height?: number;
+  /** Show the gradient legend (default true). */
+  showLegend?: boolean;
+  /** Show hover point markers/tooltips (default true). */
+  showPoints?: boolean;
+}
+
 export type BlockConfig =
   | KpiBlockConfig
   | ChartBlockConfig
   | TableBlockConfig
-  | MeasureInfoBlockConfig;
+  | MeasureInfoBlockConfig
+  | HeatMapBlockConfig;
 
 export type BlockType = BlockConfig['type'];
 

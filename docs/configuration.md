@@ -69,7 +69,7 @@ report shows exactly what that user is allowed to see.
 
 | Property | Meaning |
 |---|---|
-| **Type** | KPI, Chart, Table, or Measure info (register). You pick this first — the rest of the form changes. |
+| **Type** | KPI, Chart, Table, Measure info (register), or Geographic heat map. You pick this first — the rest of the form changes. |
 | **Title** | The card's heading. |
 | **Source** | Which data source (from *Data sources*) this block reads. |
 | **Width (cols)** | Block width in the 12-column grid (`layout.cols`). 12 = full width, 6 = half, 4 = third. |
@@ -264,13 +264,13 @@ no aggregation, no chart, no drill.
 
 | Property | Meaning |
 |---|---|
-| **Type** | Measure info (register). The block needs the register list declared as a data source **and** configured as the instance's *Status register* (§9) — without either, the card renders a *"No register"* placeholder, never an error. |
+| **Type** | Measure info (register). The block needs the register list declared as a data source **and** configured as the instance's *Status register* (§10) — without either, the card renders a *"No register"* placeholder, never an error. |
 | **Fields to show** | The register columns displayed, in order (multi-select drop-down; toggle on/off like the chart Y columns). Defaults to the standard projection: Measure, Group, Unit, Aggregation, Frequency, Decimal places, Definition version, Register title, Notes / gap, Governance status. |
 
 How it behaves:
 
 - The measure keys come from the block's filters on the **key filter column** —
-  the same mapping the status badges use (§9), so filters on the data list's
+  the same mapping the status badges use (§10), so filters on the data list's
   `MeasureKey` resolve against the register's `publication_key` correctly.
 - Only register columns that **exist on the loaded row with a non-blank value**
   are shown — register columns added later (e.g. Owner / Source / Target once the
@@ -293,7 +293,48 @@ How it behaves:
 
 ---
 
-## 8. Filter hubs
+## 8. Geographic heat map blocks
+
+A heat map block plots your list's rows on an interactive map (Leaflet), with
+the visual intensity driven by a **measure** you choose. It mirrors the
+capabilities of commercial heat-map controls (e.g. Power BI's Azure Maps heat
+visual) **without any paid or API-key dependency** — the map library and the
+heat renderer ship inside the web part bundle.
+
+| Property | Meaning |
+|---|---|
+| **Latitude column** | Numeric column holding latitude (−90 … 90). |
+| **Longitude column** | Numeric column holding longitude (−180 … 180). |
+| **Tooltip label column** | Optional column whose value shows in the marker tooltip (defaults to the `lat, lon` pair). |
+| **Group by region (optional)** | Categorical column: rows are grouped, each group is plotted at the **centroid of its valid members**, and the measure is aggregated per group (region mode). Unset = one point per row (point mode). |
+| **Weight measure column** | Numeric column whose aggregated value drives heat intensity and marker colour. |
+| **Weight aggregation** | `sum`, `count`, `distinctCount`, `average`, `min`, `max`, or `ratio`. |
+| **Colour scheme** | Gradient preset: `viridis`, `inferno`, `turbo`, `blueRed` (default), `traffic`, or `coolWarm`. |
+| **Custom colours** | Switch on to override the preset with your own **min / mid / max** hex colours (`#rrggbb`). |
+| **Colour domain min / max** | Fix the colour scale to absolute values instead of the data's own min/max (blank = data-driven). |
+| **Logarithmic intensity scaling** | On = the colour scale is log-scaled (useful when a few points dominate). |
+| **Basemap** | `light` (CARTO), `dark` (CARTO), `osm` (OpenStreetMap), or `custom` (your own tile URL template + attribution). |
+| **Heat radius / blur / maximum intensity** | leaflet.heat layer tuning: point radius in px, blur in px, and the intensity ceiling (1 = normalise to the data's max). |
+| **Map height** | Card height in px (default 420). |
+| **Show gradient legend** | On = a gradient bar with min/max labels under the map. |
+| **Show point markers and tooltips** | On = circle markers sized and coloured by weight, with hover tooltips. |
+
+Behaviour notes:
+
+- Rows whose coordinates are **missing, non-numeric, non-finite, or out of
+  range** are skipped and counted; the count is surfaced in the card footer.
+  Blank cells never coerce to 0 — a missing coordinate is not a position on
+  the equator.
+- In region mode a group whose members are **all** invalid is dropped and its
+  rows counted as skipped; a group with some valid members is plotted at the
+  centroid of the valid ones.
+- The map needs network access to the chosen tile server (CARTO/OSM are
+  key-free). If tiles fail to load the heat layer still renders on a plain
+  background.
+
+---
+
+## 9. Filter hubs
 
 A hub renders one dropdown per **field**. Its configuration is:
 
@@ -327,7 +368,7 @@ optional **Title** heading.
 
 ---
 
-## 9. Data as of, debug strip, and status badges (viewers)
+## 10. Data as of, debug strip, and status badges (viewers)
 
 All three live in the viewer part of the pane.
 
@@ -386,7 +427,7 @@ One pill is rendered per distinct status of each measure key the block shows
 
 ---
 
-## 10. Export / Import
+## 11. Export / Import
 
 The report configuration is a single **versioned JSON document**
 (`schemaVersion: 1`), validated on import with a JSON Schema (AJV), so a
@@ -414,7 +455,7 @@ the pane, so the help is one click away without opening the repository.
 
 ---
 
-## 11. Presets
+## 12. Presets
 
 When an instance is created it starts from a **preset** — a pre-authored
 report over the demo dataset (e.g. the *Sales dashboard*: KPI cards, a sales
@@ -424,7 +465,7 @@ progress. Presets are the fastest way to learn what each block type can do.
 
 ---
 
-## 12. Example configurations
+## 13. Example configurations
 
 These are real shapes you get from the editor (abridged for readability).
 
@@ -566,9 +607,39 @@ chart equivalents are `interpretation`, `polarity` and `assurance`.)
 }
 ```
 
+**Viewer — geographic heat map over a list with coordinates:**
+
+```json
+{
+  "schemaVersion": 1,
+  "instanceId": "inst-hm001",
+  "role": "viewer",
+  "sources": [{ "id": "src-1", "kind": "list", "name": "Site locations" }],
+  "useLinkedFilters": false,
+  "block": {
+    "id": "blk-hm1",
+    "sourceId": "src-1",
+    "type": "heat-map",
+    "title": "Incidents by location",
+    "layout": { "cols": 12 },
+    "latColumn": "Latitude",
+    "lonColumn": "Longitude",
+    "labelColumn": "SiteName",
+    "measure": { "column": "IncidentCount", "agg": "sum" },
+    "color": { "preset": "turbo", "logScale": true },
+    "basemap": "light",
+    "radius": 25,
+    "blur": 15,
+    "height": 480,
+    "showLegend": true,
+    "showPoints": true
+  }
+}
+```
+
 ---
 
-## 13. Limits and operational notes
+## 14. Limits and operational notes
 
 - **5,000 rows per REST query** — the classic SharePoint list limit. The web
   part pushes `$filter` to the server and paginates, but a *fully unfiltered*

@@ -489,3 +489,109 @@ $spc-bad: #c50f1f;
   color: $spc-heading;
   margin: 0 0 8px;
 }
+/* ------------------------------------------------------------ Heat map */
+.heatMap {
+  position: relative;
+  border-radius: $spc-radius;
+  overflow: hidden;
+  border: 1px solid $spc-border;
+  background: #f3f2f1;
+}
+
+.heatMapCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.heatLegend {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 500;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  padding: 8px 10px;
+  box-shadow: $spc-shadow;
+  pointer-events: none;
+}
+
+.heatLegendBar {
+  width: 120px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid $spc-border;
+}
+
+.heatLegendLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: $spc-muted;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.heatTilesNote,
+.heatSkippedNote {
+  position: absolute;
+  right: 10px;
+  z-index: 500;
+  font-size: 11px;
+  color: $spc-muted;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  padding: 3px 8px;
+  pointer-events: none;
+}
+
+.heatTilesNote {
+  bottom: 26px;
+}
+
+.heatSkippedNote {
+  bottom: 6px;
+}
+
+.heatEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: $spc-radius;
+  border: 1px dashed $spc-border;
+  background: #faf9f8;
+  color: $spc-muted;
+}
+
+.heatEmptyTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: $spc-heading;
+  margin-bottom: 4px;
+}
+
+.heatEmptyHint {
+  font-size: 12px;
+}
+
+/* Leaflet chrome restyle, scoped to the heat map container (DESIGN.md). */
+.heatMap :global(.leaflet-bar a) {
+  color: $spc-heading;
+  border-bottom-color: $spc-border;
+}
+
+.heatMap :global(.leaflet-container) {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #f3f2f1;
+}
+
+.heatMap :global(.leaflet-tooltip) {
+  border-radius: 6px;
+  border: 1px solid $spc-border;
+  box-shadow: $spc-shadow;
+  color: $spc-heading;
+  font-size: 12px;
+  padding: 6px 8px;
+}

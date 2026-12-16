@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Spinner } from '@fluentui/react';
 import { DataRow, FilterClause, IDataSource, InstanceConfig, LoadedSource, BlockConfig, ChartTimeWindow, MeasureInfoBlockConfig, SourceCacheInfo, FILTER_OPERATOR_LABELS, AGGREGATION_LABELS } from '../data/types';
 import { applyFilters, buildChartSeries, buildWindowedChartSeries, latestDataTimestamp, latestDate, parseAnchorToDate } from '../data/query';
+import { shapeHeatPoints } from '../data/heatGeo';
 import { buildDrillUrl, parseDrillParams } from '../data/drill';
 import { measureInfoEntries } from '../data/measureInfo';
 import { formatDate } from '../utils/format';
@@ -9,6 +10,7 @@ import { linkedFilterStore } from '../filter/filterStore';
 import KpiBlock from './block/KpiBlock';
 import ChartBlock from './block/ChartBlock';
 import TableBlock from './block/TableBlock';
+import HeatMapBlock from './block/HeatMapBlock';
 import FilterHub from './FilterHub';
 import styles from './SharepointPowerCharts.module.scss';
 
@@ -709,6 +711,21 @@ export default class SharepointPowerCharts extends React.Component<SharepointPow
       if (block.groupBy) lines.push(`Group by: ${block.groupBy}`);
       if (block.subtotalColumn) lines.push(`Subtotal: ${block.subtotalColumn}`);
       lines.push(`Rows shown: ${rows.length}${block.limitRows ? ` (capped ${block.limitRows})` : ''}`);
+    } else if (block.type === 'heat-map') {
+      lines.push(`Lat: ${block.latColumn} ${mark(block.latColumn)}`);
+      lines.push(`Lon: ${block.lonColumn} ${mark(block.lonColumn)}`);
+      lines.push(`Measure: ${block.measure.column} ${block.measure.agg} ${mark(block.measure.column)}`);
+      if (block.groupByColumn) lines.push(`Group by: ${block.groupByColumn} ${mark(block.groupByColumn)}`);
+      const shaped = shapeHeatPoints(rows, {
+        latColumn: block.latColumn,
+        lonColumn: block.lonColumn,
+        labelColumn: block.labelColumn,
+        groupByColumn: block.groupByColumn,
+        measure: block.measure
+      });
+      lines.push(`Heat points: ${shaped.points.length}`);
+      lines.push(`Skipped rows (invalid coords): ${shaped.skipped}`);
+      lines.push(`Basemap: ${block.basemap || 'light'}; gradient: ${(block.color && block.color.preset) || 'custom'}`);
     }
 
     return <pre className={styles.cardDebug}>{lines.join('\n')}</pre>;
@@ -766,6 +783,9 @@ export default class SharepointPowerCharts extends React.Component<SharepointPow
           break;
         case 'table':
           blockBody = <TableBlock config={block} rows={rows} columns={columns} />;
+          break;
+        case 'heat-map':
+          blockBody = <HeatMapBlock config={block} rows={rows} />;
           break;
         default:
           blockBody = null;
