@@ -81,7 +81,7 @@
         "node_modules/@microsoft/sp-diagnostics"
       ],
       "fixAvailable": {
-        "name": "@microsoft/sp-webpart-base",
+        "name": "@microsoft/sp-component-base",
         "version": "1.11.0",
         "isSemVerMajor": true
       }
@@ -106,7 +106,7 @@
         "node_modules/@microsoft/sp-dynamic-data"
       ],
       "fixAvailable": {
-        "name": "@microsoft/sp-webpart-base",
+        "name": "@microsoft/sp-component-base",
         "version": "1.11.0",
         "isSemVerMajor": true
       }
@@ -281,7 +281,7 @@
         "node_modules/@microsoft/sp-page-context"
       ],
       "fixAvailable": {
-        "name": "@microsoft/sp-webpart-base",
+        "name": "@microsoft/sp-component-base",
         "version": "1.11.0",
         "isSemVerMajor": true
       }
@@ -441,12 +441,12 @@
       "total": 16
     },
     "dependencies": {
-      "prod": 204,
-      "dev": 2199,
+      "prod": 207,
+      "dev": 2201,
       "optional": 16,
       "peer": 2,
       "peerOptional": 0,
-      "total": 2405
+      "total": 2410
     }
   }
 }
